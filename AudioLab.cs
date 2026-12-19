@@ -11,12 +11,33 @@ using System.Windows.Forms;
 class EndpointEnumerator {}
 [ComImport,Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IEndpoints {
- void EnumDevices();
+ void EnumDevices(int flow,int state,out IDeviceList devices);
  void GetDefaultAudioEndpoint(int flow,int role,out IDevice device);
+ void GetDevice([MarshalAs(UnmanagedType.LPWStr)]string id,out IDevice device);
+}
+[ComImport,Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IDeviceList {
+ void GetCount(out int count);
+ void Item(int i,out IDevice dev);
 }
 [ComImport,Guid("D666063F-1587-4E43-81F1-B948E807363F"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IDevice {
  void Activate(ref Guid iid,int clsctx,IntPtr parameters,[MarshalAs(UnmanagedType.IUnknown)]out object client);
+ void OpenPropertyStore(int access,out IEndpointProperties props);
+ void GetId([MarshalAs(UnmanagedType.LPWStr)]out string id);
+}
+[ComImport,Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IEndpointProperties {
+ void GetCount();
+ void GetAt();
+ void GetValue(ref EndpointKey key,out EndpointValue value);
+}
+[StructLayout(LayoutKind.Sequential)]
+struct EndpointKey {public Guid fmtid; public int pid;}
+[StructLayout(LayoutKind.Explicit,Size=24)]
+struct EndpointValue {
+ [FieldOffset(0)]public ushort type;
+ [FieldOffset(8)]public IntPtr text;
 }
 [ComImport,Guid("7ED4EE07-8E67-4CD4-8C1A-2B7A5987AD42"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IAudioClient3 {
@@ -60,11 +81,12 @@ sealed class Endpoint:IDisposable {
  public double Reported;
  bool started;
  IntPtr format;
- public Endpoint(bool capture){
+ public Endpoint(bool capture,string selected=null){
    IEndpoints en=null;IDevice dev=null;
    try{
      en=(IEndpoints)new EndpointEnumerator();
-     en.GetDefaultAudioEndpoint(capture?1:0,1,out dev);
+     if(String.IsNullOrEmpty(selected))en.GetDefaultAudioEndpoint(capture?1:0,1,out dev);
+     else en.GetDevice(selected,out dev);
      var id=typeof(IAudioClient3).GUID;object o;
      dev.Activate(ref id,23,IntPtr.Zero,out o);
      Client=(IAudioClient3)o;
@@ -284,7 +306,11 @@ sealed class StudioWindow:Form {
    }
  }
  public StudioWindow(){
+#if BRIDGE
+   Text="Harmonia 0.9  ·  Audio Studio";
+#else
    Text="Harmonia 0.8  ·  Audio Studio";
+#endif
    Font=new Font("Malgun Gothic",10);AutoScaleMode=AutoScaleMode.Dpi;
    ClientSize=new Size(710,550);StartPosition=FormStartPosition.CenterScreen;
    BackColor=Color.FromArgb(19,20,33);ForeColor=Color.FromArgb(232,230,249);
