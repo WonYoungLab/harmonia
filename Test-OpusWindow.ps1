@@ -1,7 +1,7 @@
 param([switch]$MixedAdaptive)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Windows.Forms
-$assembly=[Reflection.Assembly]::LoadFile((Join-Path $PSScriptRoot 'Harmonia-0.12.exe'))
+$assembly=[Reflection.Assembly]::LoadFile((Join-Path $PSScriptRoot 'Harmonia-0.13.exe'))
 $type=$assembly.GetType('OpusWindow',$true)
 $form=[Activator]::CreateInstance($type)
 $form.ShowInTaskbar=$false
@@ -26,7 +26,7 @@ $timer.add_Tick({
     $script:success=$result.Enabled
     if($script:success -and $MixedAdaptive){
       $trial=$type.GetField('result','Instance,NonPublic').GetValue($form)
-      $script:success=$trial.BufferState.Dropped -gt 0 -and $trial.BufferState.Holds -gt 0
+      $script:success=$trial.BufferState.Dropped -gt 0 -and $trial.BufferState.Holds -gt 0 -and $trial.BufferState.Holds -eq $trial.BufferState.Recovered -and $trial.Timeline.Length -eq 3841964
     }
     $form.Close()
   }

@@ -44,7 +44,7 @@ sealed class OpusWindow : Form {
    catch(Exception ex){MessageBox.Show(this,ex.Message);}
  }
  public OpusWindow(){
-   Text="Harmonia 0.12  ·  Opus";
+   Text="Harmonia 0.13  ·  Opus";
    Font=new Font("Malgun Gothic",10);
    AutoScaleMode=AutoScaleMode.Dpi;
    StartPosition=FormStartPosition.CenterParent;
@@ -63,14 +63,14 @@ sealed class OpusWindow : Form {
    Put(scenario,"",26,190,331,35);Put(buffer,"",372,190,250,35);
    scenario.DropDownStyle=buffer.DropDownStyle=ComboBoxStyle.DropDownList;
    scenario.Items.AddRange(new[]{"루프백 · 변동 없음","모의 지연 · 재정렬 · 연속 손실"});
-   buffer.Items.AddRange(new[]{"고정 버퍼 · 20 ms","적응형 버퍼 · 최대 60 ms"});
-   scenario.SelectedIndex=buffer.SelectedIndex=0;
+   buffer.Items.AddRange(new[]{"고정 버퍼 · 20 ms","적응형 버퍼 · 최대 40 ms"});
+   scenario.SelectedIndex=0;buffer.SelectedIndex=1;
    Put(progress,"",26,239,596,9);
    Put(status,"Ay linda amiga  ·  48 kHz\r\n측정이 끝나면 원음과 수신음을 비교할 수 있습니다.",26,263,596,102);
    status.ForeColor=Color.FromArgb(166,230,214);
    Put(original,"원음 듣기",26,373,132,43);Put(received,"수신음 듣기",169,373,144,43);
    var stop=new Button();Put(stop,"정지",324,373,100,43);Put(save,"수신 WAV 저장",435,373,187,43);
-   Put(new Label(),"로컬 추정치는 장치·인터넷 지연을 제외합니다. WAV는 대기 구간을 제외합니다.",26,435,600,30);
+   Put(new Label(),"로컬 추정치는 장치·인터넷 지연을 제외합니다. 수신음에는 대기 변화가 반영됩니다.",26,435,600,30);
    var credit=new Button();Put(credit,"음원 출처 및 라이선스",26,468,225,36);
    credit.Click+=delegate{
      using(var f=new Form{Text="Credits",Size=new Size(700,490),StartPosition=FormStartPosition.CenterParent}){
@@ -103,12 +103,12 @@ sealed class OpusWindow : Form {
      State(false);
    };
    original.Click+=delegate{Play(result.Source);};
-   received.Click+=delegate{Play(result.Received);};
+   received.Click+=delegate{Play(result.Timeline);};
    stop.Click+=delegate{Stop();};
    save.Click+=delegate{
      using(var dialog=new SaveFileDialog{FileName=name+".wav",Filter="Wave|*.wav"}){
        if(dialog.ShowDialog(this)==DialogResult.OK){
-         try{File.WriteAllBytes(dialog.FileName,result.Received);}
+         try{File.WriteAllBytes(dialog.FileName,result.Timeline);}
          catch(Exception ex){MessageBox.Show(this,ex.Message);}
        }
      }

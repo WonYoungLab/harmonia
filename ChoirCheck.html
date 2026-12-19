@@ -1,0 +1,78 @@
+﻿<script>
+(()=>{
+ document.querySelector('header small').textContent='CHOIR STUDIO · 0.13';
+ $('join').insertAdjacentHTML('beforebegin',`
+ <section id="choirCheck">
+ <h2>PC 간 합창 테스트</h2>
+ <p>각 PC에서 유선 헤드폰과 입력 레벨을 확인하고 수동 연결로 입장하세요. 전송을 직접 켠 뒤 양쪽에서 측정을 시작하세요.</p>
+ <div class="row"><button id="checkStart" class="primary">60초 측정 시작</button>
+ <button id="checkSave" disabled>통계 CSV 저장</button></div>
+ <p id="checkStatus" role="status"></p>
+ <p>상대별 음성과 반주 수신 통계를 1초 간격으로 수집합니다. 왕복 시간은 네트워크 기준입니다. 음성·이름·주소·접속 코드는 저장하지 않습니다.</p>
+ </section>`);
+ const start=$('checkStart'),save=$('checkSave'),status=$('checkStatus');
+ const header='elapsed_ms,peer,track,route,interval_ms,rtt_ms,jitter_ms,buffer_ms,received,lost,concealed_samples,concealment_events,signal,local_tx,send_kbps,send_ms_per_packet';
+ let began=null,rows=[],slots=new Map(),previous=new Map(),voices=new Set(),music=false;
+ const valid=Number.isFinite;
+ const round=v=>valid(v)?Math.round(v*100)/100:'';
+ function display(){
+   const connected=[...peers.values()].filter(x=>x.pc.connectionState==='connected').length;
+   const tx=!!sendTrack?.enabled;
+   const active=began!==null;
+   start.disabled=!active&&(!connected||!tx);
+   start.textContent=active?'측정 종료':'60초 측정 시작';
+   save.disabled=active||!rows.length;
+   const prefix=active?Math.floor((performance.now()-began)/1000)+' / 60초':rows.length?'측정 종료':'측정 전';
+   status.textContent=prefix+' · 연결 '+connected+'명 · 내 전송 '+(tx?'켜짐':'꺼짐')+
+     ' · 측정 중 음성 감지 '+voices.size+'명 · 반주 '+(music?'감지':'미감지')+' · '+rows.length+'행';
+ }
+ function finish(){began=null;previous.clear();slots.clear();display()}
+ start.onclick=()=>{
+   if(began!==null){finish();return}
+   rows=[];voices.clear();music=false;began=performance.now();display();
+ };
+ setInterval(()=>{
+   if(began!==null&&(performance.now()-began>=60000||ending))finish();
+   else display();
+ },500);
+ window.choirSample=(x,report,route,rtt)=>{
+   if(began===null||performance.now()-began>=60000)return;
+   if(!slots.has(x))slots.set(x,slots.size+1);
+   const slot=slots.get(x);
+   const path=route==='TURN 중계'?'relay':route==='직접 연결'?'direct':'unknown';
+   let out;
+   report.forEach(s=>{
+     if(s.type==='outbound-rtp'&&s.kind==='audio'&&s.mid===x.voice.mid)out=s;
+   });
+   report.forEach(s=>{
+     if(s.type!=='inbound-rtp'||s.kind!=='audio'||s.mid==null)return;
+     const track=s.mid===x.voice.mid?'voice':s.mid===x.music?.mid?'backing':null;
+     if(!track)return;
+     const key=slot+'-'+track,prev=previous.get(key);
+     previous.set(key,{s,out});
+     if(!prev||prev.s.id!==s.id||s.timestamp<=prev.s.timestamp||s.packetsReceived<prev.s.packetsReceived)return;
+     const diff=k=>s[k]-prev.s[k],emitted=diff('jitterBufferEmittedCount');
+     const buffer=emitted>0?1000*diff('jitterBufferDelay')/emitted:NaN;
+     const energy=diff('totalAudioEnergy');
+     const signal=valid(energy)?Number(energy>0.000001):'';
+     if(signal){if(track==='voice')voices.add(slot);else music=true}
+     let rate,spacing;
+     if(track==='voice'&&out&&prev.out&&prev.out.id===out.id){
+       const dt=out.timestamp-prev.out.timestamp,packets=out.packetsSent-prev.out.packetsSent;
+       if(dt>0&&packets>0){rate=8*(out.bytesSent-prev.out.bytesSent)/dt;spacing=dt/packets}
+     }
+     rows.push([Math.round(performance.now()-began),slot,track,path,round(diff('timestamp')),
+       round(rtt*1000),round(s.jitter*1000),round(buffer),round(diff('packetsReceived')),
+       round(diff('packetsLost')),round(diff('concealedSamples')),round(diff('concealmentEvents')),
+       signal,Number(!!sendTrack?.enabled),round(rate),round(spacing)].join(','));
+   });
+ };
+ save.onclick=()=>{
+   const a=document.createElement('a');
+   const url=URL.createObjectURL(new Blob([[header,...rows].join('\r\n')],{type:'text/csv'}));
+   a.href=url;a.download='Harmonia-0.13-'+Date.now()+'.csv';a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),10000);
+ };
+ display();
+})();
+</script>

@@ -20,17 +20,20 @@ sealed class Playout {
  readonly int[] histogram;
  readonly int ms;
  readonly bool impaired,adaptive;
- int target,observations;
+ int target,observations,quiet;
+ public int Recovered;
+ public bool CatchUp {get;private set;}
  public int Next,Reordered,Duplicates,Dropped,Late,Concealed,Runs,Longest,Holds;
  public readonly double[] Wait;
- public Playout(int frameMs,int rounds,bool impaired,bool adaptive){
+ public Playout(int frameMs,int rounds,bool impaired,bool adaptive):this(frameMs,rounds,impaired,adaptive,Seed){}
+ public Playout(int frameMs,int rounds,bool impaired,bool adaptive,int seed){
    ms=frameMs;this.impaired=impaired;this.adaptive=adaptive;
    target=Math.Max(1,(adaptive?10:20)/ms);
    Wait=new double[rounds];
    histogram=new int[MaxDelayMs/ms+1];
    arrivals=new List<Packet>[histogram.Length];
    for(int i=0;i<arrivals.Length;i++)arrivals[i]=new List<Packet>();
-   for(int i=0;i<64;i++)paths[i]=new PathState{Random=new Random(Seed+i)};
+   for(int i=0;i<64;i++)paths[i]=new PathState{Random=new Random(seed+i)};
  }
  public void Schedule(int src,int dst,int sequence,int tick,byte[] wire,int length){
    int id=src*8+dst;
@@ -55,8 +58,8 @@ sealed class Playout {
    bucket.Add(packet);
    if(duplicate)bucket.Add(packet);
  }
- // A shared deadline keeps the choir aligned. Increase only during a song:
- // reducing latency would require time compression or dropping audio.
+ // All paths share a deadline. React to widespread starvation immediately,
+ // but require sustained low jitter before overlapping two decoded frames.
  public bool Tick(int tick){
    var bucket=arrivals[tick%arrivals.Length];
    Packet previous=null;
@@ -73,17 +76,32 @@ sealed class Playout {
      path.Queue.Add(n,packet.Audio);
    }
    bucket.Clear();
-   if(adaptive&&(tick+1)%(500/ms)==0&&observations>0){
-     int count=0;
-     for(int i=0;i<histogram.Length;i++){
-       count+=histogram[i];
-       if(count*100>=observations*95){target=Math.Max(target,Math.Min(i,60/ms));break;}
-     }
-     observations=0;Array.Clear(histogram,0,histogram.Length);
-   }
+   CatchUp=false;
    if(Next>=Wait.Length)return false;
-   if(tick-Next<target){if(Next>0)Holds++;return false;}
-   Wait[Next]=(tick-Next)*ms;
+   int depth=tick-Next;
+   if(adaptive){
+     int limit=40/ms;
+     if((tick+1)%(500/ms)==0&&observations>0){
+       int count=0,p95=0;
+       for(;p95<histogram.Length;p95++){
+         count+=histogram[p95];
+         if(count*100>=observations*95)break;
+       }
+       int wanted=Math.Min(limit,Math.Max(Math.Max(1,10/ms),p95));
+       if(wanted>=target){target=wanted;quiet=0;}
+       else if(++quiet>=2)target--;
+       observations=0;Array.Clear(histogram,0,histogram.Length);
+     }
+     if(depth>=target&&depth<limit){
+       int missing=0;
+       for(int id=0;id<64;id++)if(id/8!=id%8&&!paths[id].Queue.ContainsKey(Next))missing++;
+       if(missing>=12){target=depth+1;quiet=0;}
+     }
+     CatchUp=depth>target&&Next+1<Wait.Length;
+   }
+   if(depth<target){if(Next>0)Holds++;return false;}
+   Wait[Next]=depth*ms;
+   if(CatchUp){Wait[Next+1]=(depth-1)*ms;Recovered++;}
    return true;
  }
  public byte[] Take(int src,int dst){

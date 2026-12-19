@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference='Stop'
-$assembly=[Reflection.Assembly]::LoadFile((Join-Path $PSScriptRoot 'Harmonia-0.12.exe'))
+$assembly=[Reflection.Assembly]::LoadFile((Join-Path $PSScriptRoot 'Harmonia-0.13.exe'))
 $type=$assembly.GetType('Playout',$true)
 foreach($ms in 5,10,20){
   $delay=[int](20/$ms)
@@ -28,3 +28,8 @@ foreach($ms in 5,10,20){
      $queue.Reordered -ne 1 -or $queue.Duplicates -ne 1){throw 'Counter mismatch'}
 }
 Write-Output 'PASS 5/10/20 ms order, duplicate, exact deadline, late discard, PLC and recovery'
+# Exercise the source scheduler without device timing or Opus processing.
+$source=Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'NativeOpus\Playout.cs')
+$cases=Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'NativeOpus\PlayoutChecks.cs')
+Add-Type -TypeDefinition ($source + [Environment]::NewLine + $cases)
+[PlayoutChecks]::Run()

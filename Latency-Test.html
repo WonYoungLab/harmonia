@@ -267,7 +267,51 @@ async function run(){
  await level(-1);
  await until(()=>ws.slice(0,4).every(w=>el(w,'mute').disabled&&!el(w,'mute').classList.contains('on')),'native stop');
  summary+='snapshots '+snapshots.join('/')+' local '+local.join('/')+' queues '+queues.join('/')+' bridge pulse ms '+delays.join('/')+' underflows '+counts.join('/')+' clip and fail-closed OK ';
+ const check=!!el(a,'checkStart');
  for(const w of ws)w.closeRoom();
+ if(check){
+   // Repeat the private invitation flow without a shared server or STUN.
+   const pair=ws.slice(0,2),guest=pair[1];
+   await Promise.all(pair.map((w,i)=>new Promise(resolve=>{
+     document.querySelectorAll('iframe')[i].onload=resolve;w.location.reload();
+   })));
+   for(const w of pair){
+     if(!el(w,'checkStart').disabled)throw Error('diagnostics before consent');
+     el(w,'name').value='PrivateSinger';
+     el(w,'net').checked=false;
+     click(w,'start');
+   }
+   await until(()=>pair.every(w=>!el(w,'host').disabled),'manual mic');
+   click(a,'host');click(guest,'invite');
+   for(const [sender,receiver] of [[guest,a],[a,guest]]){
+     await until(()=>el(sender,'out').value&&!el(receiver,'apply').disabled,'manual exchange');
+     el(receiver,'incoming').value=el(sender,'out').value;
+     click(receiver,'apply');
+   }
+   await until(()=>pair.every(w=>!el(w,'mute').disabled&&el(w,'mix').querySelector('.match')),'manual pair');
+   for(const w of pair)click(w,'mute');
+   await until(()=>pair.every(w=>!el(w,'checkStart').disabled),'connected and sending');
+   for(const w of pair)click(w,'checkStart');
+   click(a,'demo');await until(()=>!el(a,'play').disabled,'manual demo');
+   el(a,'count').checked=false;click(a,'play');
+   await sleep(4500);
+   for(const w of pair){
+     click(w,'checkStart');
+     if(el(w,'checkSave').disabled)throw Error('empty diagnostic');
+     let csv;
+     w.URL.createObjectURL=blob=>{csv=blob.text();return 'blob:test'};
+     w.HTMLAnchorElement.prototype.click=()=>{};
+     click(w,'checkSave');
+     const data=await csv,lines=data.trim().split(/\r?\n/).slice(1).map(line=>line.split(','));
+     if(/PrivateSinger|H7\.|candidate|password/i.test(data)||!lines.length||
+        lines.some(r=>r.length!==16||r[1]!=='1'||!['voice','backing'].includes(r[2])||
+        !['direct','relay','unknown'].includes(r[3])||r.slice(4).some(v=>!Number.isFinite(+v)))||
+        !lines.some(r=>r[2]==='voice'&&+r[8]>0&&+r[12]&&+r[14]>0)||
+        (w===guest&&!lines.some(r=>r[2]==='backing'&&+r[12])))throw Error('manual audio or CSV '+lines.length);
+   }
+   for(const w of pair)w.closeRoom();
+   summary+='manual pair, voice and backing CSV OK ';
+ }
  return 'PASS four native transport + four browser, Opus rate limits and ms/packet '+spacing+' '+summary+'probe median/max/count/total '+probe+' ms, adaptive buffers, separate room server, saved settings, room numbers, approvals, avatar, color, part, seat order, activity, mute, removal, 2-8 members, 56 signals, mute, capacity control, remove to 7, count-in, 8 backing signals, loop, pause, resume, reset, host-only, late join, independent gain, WAV playback, natural end';
 }
 onload=()=>run().catch(e=>'FAIL '+e).then(result=>fetch('/result?'+encodeURIComponent(result),{method:'POST'}));

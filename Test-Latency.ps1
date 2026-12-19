@@ -19,6 +19,7 @@ try {
   $serverProc.WaitForExit()
   $result=Get-Content -Raw -LiteralPath $log
   if(!$result -or !$result.StartsWith('PASS')){throw "Failed: $result"}
+  if($Opus -and !$result.Contains('manual pair, voice and backing CSV OK')){throw 'Missing PC test'}
   Write-Output $result
 } finally {
   foreach($p in @($browserProc,$serverProc,$otherProc)){if($p -and !$p.HasExited){$p.Kill()}}

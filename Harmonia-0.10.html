@@ -886,7 +886,7 @@ function decode(value){
    const raw=value.replace(/\s/g,'');
    if(!raw.startsWith('H7.')||raw.length>80000)throw Error();
    m=JSON.parse(decodeURIComponent(escape(atob(raw.slice(3)))));
- }catch{throw Error('0.7~0.10 버전 코드 전체를 붙여넣으세요.')}
+ }catch{throw Error('H7.으로 시작하는 연결 코드 전체를 붙여넣으세요.')}
  return m;
 }
 async function applyCode(m){
@@ -913,7 +913,9 @@ action('apply',()=>applyCode(decode($('incoming').value)));
 
 setInterval(()=>peers.forEach(async x=>{
  if(x.pc.connectionState!=='connected')return;
- const report=await x.pc.getStats();
+ let report;
+ try{report=await x.pc.getStats()}catch{return}
+ if(peers.get(x.id)!==x)return;
  const ms=v=>Number.isFinite(v)?Math.round(v*1000)+' ms':'—';
  let rtt,routeLabel='경로 확인 중';
  report.forEach(s=>{
@@ -922,6 +924,7 @@ setInterval(()=>peers.forEach(async x=>{
    rtt=pair?.currentRoundTripTime;
    if(pair)routeLabel=[pair.localCandidateId,pair.remoteCandidateId].some(id=>report.get(id)?.candidateType==='relay')?'TURN 중계':'직접 연결';
  });
+ window.choirSample?.(x,report,routeLabel,rtt);
  report.forEach(s=>{
    if(s.type==='outbound-rtp'&&s.kind==='audio'&&s.mid===x.voice.mid){
      const prev=x.sent;

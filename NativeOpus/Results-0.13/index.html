@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonia · 8인 합창 비교</title>
+<style>
+body{background:#111220;color:#f4f2ff;font:16px/1.65 "Malgun Gothic",sans-serif;margin:10vh auto;max-width:650px;padding:0 5%}
+small,a{color:#8be7cb}h1{font: bold clamp(34px,7vw,54px) Georgia;margin:12px 0}
+section{background:#22233b;padding:5%;border-radius:22px;margin:32px 0}
+button{background:#393a55;color:white;font:inherit;padding:10px 15px;border:none;border-radius:10px;cursor:pointer;margin:4px 2px}
+[aria-pressed=true]{background:#8be7cb;color:#10122b}
+audio{width:100%;margin:24px 0 6px}
+footer{font-size:14px;color:#bbbcd6}
+</style>
+<small>HARMONIA 　/　 0.13　 ·　 OPUS</small>
+<h1>Ay linda amiga</h1>
+실제 합창 마이크 8개　 ·　 20초　 ·　 48 kHz
+<section>
+<div id="frames"><button data-tag="10ms-clean-fixed">변동 없음 · 고정</button>
+<button data-tag="10ms-clean-adaptive">변동 없음 · 적응형</button><br>
+<button data-tag="10ms-mixed-fixed">변동 · 고정</button>
+<button data-tag="10ms-mixed-adaptive">변동 · 적응형</button><br>
+<button data-tag="5ms-clean-fixed">5 ms · 변동 없음 · 고정</button>
+<button data-tag="20ms-clean-fixed">20 ms · 변동 없음 · 고정</button></div>
+<p id="label" aria-live="polite"></p>
+<button id="dry">원음</button><button id="wet">수신음</button>
+<audio controls loop src="Opus-10ms-mixed-adaptive.wav"></audio>
+</section>
+재생 중 버튼을 누르면 같은 구간에서 이어집니다. 각 설정의 원음과 수신음에는 동일한 음량 배율을 적용했습니다.
+<p>한 PC에서 UDP로 전송한 결과입니다. 기본 프레임은 10 ms입니다. 위 비교용 WAV에는 손실 은폐가 반영되며 버퍼 대기 구간은 제외됩니다. <a href="measurements.csv">측정 CSV</a></p>
+<section>
+<h2>대기 변화까지 듣기</h2>
+<p>10 ms · 변동 · 적응형 버퍼. 처음 10 ms를 대기하고 변동 구간에서 30 ms를 늘린 뒤 안정 구간에서 30 ms를 회수합니다. 아래 재생기는 독립적으로 동작합니다.</p>
+<audio controls preload="none" src="Timeline-10ms-mixed-adaptive.wav"></audio>
+</section>
+<footer>Gerardo Meza 외 · <a href="https://doi.org/10.5281/zenodo.17058101">MULTIVOX</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 발췌 및 믹싱 · <a href="../CREDITS.md">전체 출처</a></footer>
+<script>
+const player=document.querySelector('audio'), buttons=[...document.querySelectorAll('#frames button')];
+const dry=document.querySelector('#dry'),wet=document.querySelector('#wet');
+let tag='10ms-mixed-adaptive',compressed=true;
+function update(){
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.tag===tag));
+ dry.setAttribute('aria-pressed',!compressed);wet.setAttribute('aria-pressed',compressed);
+ document.querySelector('#label').textContent=parseInt(tag)+' ms  ·  '+(compressed?'Opus 수신음  ·  1인당 96 kbps 설정':'인코딩 전 원음');
+ const file=(compressed?'Opus-':'Original-')+tag+'.wav';
+ if(player.getAttribute('src')===file)return;
+ const position=player.currentTime,resume=!player.paused;
+ player.src=file;player.currentTime=position;
+ if(resume)player.play().catch(()=>{});
+}
+buttons.forEach(b=>b.onclick=()=>{tag=b.dataset.tag;update()});
+dry.onclick=()=>{compressed=false;update()};wet.onclick=()=>{compressed=true;update()};
+update();
+</script></html>

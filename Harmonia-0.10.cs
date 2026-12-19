@@ -200,7 +200,13 @@ class Harmonia {
             bool service=shared||args.Contains("--serve");
             using(var mutex=new Mutex(false,@"Local\HarmoniaStage10"+new Uri(Local).Port)){
                 if(!mutex.WaitOne(0)){if(!service)Open();return 3;}
-                Asset("/","app");Asset("/RealChoir/Stage/Ay-Linda-Amiga.wav","song");Asset("/RealChoir/CREDITS.md","credit");
+                Asset("/","app");
+#if OPUSLAB
+                string page=Encoding.UTF8.GetString(assets["/"]);
+                string check=Encoding.UTF8.GetString(OpusNative.Read("choircheck"));
+                assets["/"]=Encoding.UTF8.GetBytes(page.Replace("</html>",check+"\n</html>"));
+#endif
+                Asset("/RealChoir/Stage/Ay-Linda-Amiga.wav","song");Asset("/RealChoir/CREDITS.md","credit");
 #if TEST
                 Asset("/test","test");assets["/app"]=assets["/"];
 #endif

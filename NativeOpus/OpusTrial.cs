@@ -83,7 +83,35 @@ sealed class OpusTrial {
  [DllImport("winmm.dll")] static extern uint timeEndPeriod(uint period);
  public Playout BufferState;
  public string Summary,Report;
- public byte[] Source,Received;
+ public byte[] Source,Received,Timeline;
+ // Reconstruct the playout clock for listening. Keep the aligned rendering
+ // separate for sample correlation and matching the v0.12 baseline.
+ static float[] Render(float[] input,Playout buffer,int frame,int look){
+   int initial=(int)buffer.Wait[0]*48;
+   int length=Frames+(int)buffer.Wait[buffer.Wait.Length-1]*48;
+   var result=new float[length*2];
+   int delay=initial;
+   for(int n=0;n<buffer.Wait.Length;n++){
+     int start=Math.Max(0,n*frame-look),end=Math.Min(Frames,(n+1)*frame-look);
+     int next=(int)buffer.Wait[n]*48;
+     if(next>delay){
+       // Extend the preceding sound with a crossfade into its recent history.
+       int extra=next-delay,fade=Math.Min(240,Math.Max(0,start-extra));
+       for(int i=-fade;i<extra;i++)for(int c=0;c<2;c++){
+         int dst=2*(start+delay+i)+c;
+         float w=i>=0?1:(float)(i+fade)/fade;
+         result[dst]=(1-w)*result[dst]+w*input[2*Math.Max(0,start+i-extra)+c];
+       }
+     }
+     for(int i=start;i<end;i++)for(int c=0;c<2;c++){
+       int dst=2*(i+next)+c;
+       float w=next<delay?(float)(i-start)/frame:1;
+       result[dst]=(1-w)*result[dst]+w*input[2*i+c];
+     }
+     delay=next;
+   }
+   return result;
+ }
  readonly IntPtr[] enc=new IntPtr[8];
  readonly IntPtr[,] dec=new IntPtr[8,8];
  readonly Socket[] sockets=new Socket[8];
@@ -147,7 +175,7 @@ sealed class OpusTrial {
          if(size<=0)throw new Exception("Encode "+size);
          bytes+=size;
          encoded[n,src]=size;
-         wire[0]=(byte)src;wire[1]=(byte)n;wire[2]=(byte)(n>>8);wire[3]=12;
+         wire[0]=(byte)src;wire[1]=(byte)n;wire[2]=(byte)(n>>8);wire[3]=13;
          Buffer.BlockCopy(payload,0,wire,4,size);
          for(int dst=0;dst<8;dst++)if(src!=dst)sockets[src].SendTo(wire,size+4,SocketFlags.None,addresses[dst]);
          if(offset<Frames)for(int k=0;k<frame;k++)Add(local,src,offset+k,input[k]);
@@ -157,14 +185,14 @@ sealed class OpusTrial {
          while(sock.Poll(n<rounds&&mask[n,dst]!=all?500:0,SelectMode.SelectRead)){
            int len=sock.ReceiveFrom(wire,ref from);
            int src=wire[0],seq=wire[1]+256*wire[2];
-           if(len<=4||src>=8||src==dst||wire[3]!=12||seq>n||seq>=rounds||
+           if(len<=4||src>=8||src==dst||wire[3]!=13||seq>n||seq>=rounds||
               (mask[seq,dst]&(1<<src))!=0||!addresses[src].Equals(from)||len!=encoded[seq,src]+4)continue;
            mask[seq,dst]|=1<<src;
            received++;
            buffer.Schedule(src,dst,seq,n,wire,len-4);
          }
        }
-       if(buffer.Tick(n)){
+       if(buffer.Tick(n))for(int pass=0;pass<(buffer.CatchUp?2:1);pass++){
          int seq=buffer.Next;
          for(int dst=0;dst<8;dst++)for(int src=0;src<8;src++)if(src!=dst){
            var data=buffer.Take(src,dst);
@@ -189,11 +217,15 @@ sealed class OpusTrial {
        aa+=(double)local[i]*local[i];bb+=(double)remote[i]*remote[i];ab+=(double)local[i]*remote[i];
      }
      if(aa<=0||bb<=0)throw new Exception("No audio");
+     Timeline=Wav(Render(remote,buffer,frame,look),29000.0/peak);
      Source=Wav(local,29000.0/peak);Received=Wav(remote,29000.0/peak);
-     double median=Percentile(buffer.Wait,.5),p95=Percentile(buffer.Wait,.95);
-     Summary=String.Format("8명 · 56경로   UDP 손실 {0}   모의 손실 {1}   지각 {2}\r\nPLC {3}프레임 · 최장 {4} ms   대기 중앙값 / P95 {5} / {6} ms\r\n로컬 추정 P95 {7:F2} ms   주기 초과 {8} / {9}   추가 대기 {10} ms",lost,buffer.Dropped,buffer.Late,buffer.Concealed,buffer.Longest*ms,median,p95,Percentile(latencies,.95),late,ticks,buffer.Holds*ms);
+     var waits=(double[])buffer.Wait.Clone();
+     Array.Sort(waits);
+     double median=Percentile(waits,.5),p95=Percentile(waits,.95);
+     Summary=String.Format("8명 · 56경로   UDP 손실 {0}   모의 손실 {1}   지각 {2}\r\nPLC {3}프레임 · 최장 {4} ms   대기 중앙값 / P95 {5} / {6} ms\r\n로컬 추정 P95 {7:F2} ms   주기 초과 {8} / {9}   확장/회수 {10}/{11} ms",lost,buffer.Dropped,buffer.Late,buffer.Concealed,buffer.Longest*ms,median,p95,Percentile(latencies,.95),late,ticks,buffer.Holds*ms,buffer.Recovered*ms);
      Report=String.Format(CultureInfo.InvariantCulture,"{0},{1},{2},{3:F2},{4},{5},{6},{7},{8:F2},{9:F2},{10:F2},{11:F2},{12:F2},{13:F5}",version,ms,kbps,bytes*8.0/(8*rounds*ms),received,lost,late,ticks,look/48.0,Percentile(work,.5),Percentile(work,.95),Percentile(latencies,.5),Percentile(latencies,.95),ab/Math.Sqrt(aa*bb));
      Report+=String.Format(CultureInfo.InvariantCulture,",{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11},{12}",impaired?"mixed":"clean",adaptive?"adaptive":"fixed",Playout.Seed,buffer.Dropped,buffer.Reordered,buffer.Duplicates,buffer.Late,buffer.Concealed,buffer.Runs,buffer.Longest*ms,median,p95,buffer.Holds*ms);
+     Report+=","+(buffer.Recovered*ms)+","+(int)buffer.Wait[rounds-1];
      progress(100);
    }finally{
      if(timer)timeEndPeriod(1);
