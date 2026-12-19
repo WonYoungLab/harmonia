@@ -1,3 +1,4 @@
+param([switch]$ManualV6)
 $ErrorActionPreference = "Stop"
 $browser = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 if (!(Test-Path $browser)) { $browser = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" }
@@ -5,7 +6,8 @@ $server = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
 $server.Start()
 $port = $server.LocalEndpoint.Port
 $profile = Join-Path $env:TEMP ("harmonia-test-" + [guid]::NewGuid())
-$html = Get-Content -LiteralPath (Join-Path $PSScriptRoot Harmonia-0.5.html) -Raw -Encoding UTF8
+$fileName=if($ManualV6){'Harmonia-0.6.html'}else{'Harmonia-0.5.html'}
+$html = Get-Content -LiteralPath (Join-Path $PSScriptRoot $fileName) -Raw -Encoding UTF8
 $test = @'
 <!doctype html><meta charset="utf-8"><iframe src="/app"></iframe><iframe src="/app"></iframe><iframe src="/app"></iframe><iframe src="/app"></iframe><iframe src="/app"></iframe><iframe src="/app"></iframe><iframe src="/app"></iframe><iframe src="/app"></iframe>
 <script>
@@ -56,7 +58,13 @@ async function run(){
    const b=ws[i];
    click(b,'invite');
    await until(()=>el(b,'out').value,'request');
-   el(a,'incoming').value=el(b,'out').value;
+   if(el(a,'importCode')){
+     const files=new DataTransfer();
+     files.items.add(new File([el(b,'out').value],'request.harmonia'));
+     el(a,'importCode').files=files.files;
+     await el(a,'importCode').onchange({target:el(a,'importCode')});
+     if(el(a,'incoming').value!==el(b,'out').value)throw Error('file import');
+   }else el(a,'incoming').value=el(b,'out').value;
    const prev=el(a,'out').value;
    click(a,'apply');
    await until(()=>el(a,'out').value!==prev,'approval');
