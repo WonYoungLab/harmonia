@@ -1,4 +1,4 @@
-param([switch]$ManualV6)
+param([switch]$ManualV6,[switch]$ManualV7)
 $ErrorActionPreference = "Stop"
 $browser = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 if (!(Test-Path $browser)) { $browser = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" }
@@ -6,7 +6,7 @@ $server = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
 $server.Start()
 $port = $server.LocalEndpoint.Port
 $profile = Join-Path $env:TEMP ("harmonia-test-" + [guid]::NewGuid())
-$fileName=if($ManualV6){'Harmonia-0.6.html'}else{'Harmonia-0.5.html'}
+$fileName=if($ManualV7){'Harmonia-0.7.html'}elseif($ManualV6){'Harmonia-0.6.html'}else{'Harmonia-0.5.html'}
 $html = Get-Content -LiteralPath (Join-Path $PSScriptRoot $fileName) -Raw -Encoding UTF8
 $test = @'
 <!doctype html><meta charset="utf-8"><iframe src="/app"></iframe><iframe src="/app"></iframe><iframe src="/app"></iframe><iframe src="/app"></iframe><iframe src="/app"></iframe><iframe src="/app"></iframe><iframe src="/app"></iframe><iframe src="/app"></iframe>
