@@ -307,7 +307,7 @@ sealed class StudioWindow:Form {
  }
  public StudioWindow(){
 #if OPUSLAB
-   Text="Harmonia 0.11  ·  Audio Studio";
+   Text="Harmonia 0.12  ·  Audio Studio";
 #elif LATENCY
    Text="Harmonia 0.10  ·  Audio Studio";
 #elif BRIDGE

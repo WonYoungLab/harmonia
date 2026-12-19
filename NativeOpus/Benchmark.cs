@@ -1,18 +1,29 @@
-using System;
+﻿using System;
 using System.IO;
 static class Benchmark {
  public static int Main(){
-   string dir="NativeOpus/Results";
+   string dir="NativeOpus/Results-0.12";
    Directory.CreateDirectory(dir);
    string csv=dir+"/measurements.csv";
-   File.WriteAllText(csv,"version,frame_ms,target_kbps,payload_kbps,received,lost,overrun_frames,frames,lookahead_ms,work_p50_ms,work_p95_ms,estimated_p50_ms,estimated_p95_ms,waveform_correlation\r\n");
-   foreach(int ms in new[]{5,10,20}){
+   File.WriteAllText(csv,"version,frame_ms,target_kbps,payload_kbps,received,udp_lost,overrun_ticks,ticks,lookahead_ms,work_p50_ms,work_p95_ms,estimated_p50_ms,estimated_p95_ms,waveform_correlation,scenario,buffer,seed,dropped,reordered,duplicates,late,plc_frames,plc_runs,longest_plc_ms,wait_p50_ms,wait_p95_ms,hold_ms\r\n");
+   Playout reference=null;
+   foreach(int ms in new[]{10,5,20})
+   foreach(bool mixed in new[]{false,true})
+   foreach(bool adaptive in new[]{false,true}){
+     if(ms!=10&&(mixed||adaptive))continue;
      var trial=new OpusTrial();
-     trial.Run(ms,96,delegate{},delegate{return false;});
+     trial.Run(ms,96,delegate{},delegate{return false;},mixed,adaptive);
      Console.WriteLine(trial.Report);
+     var b=trial.BufferState;
+     if(!mixed&&b.Concealed!=0)throw new Exception("Clean path loss");
+     if(mixed&&(b.Dropped==0||b.Reordered==0||b.Duplicates==0||b.Longest<3))throw new Exception("Missing impairment");
+     if(!adaptive)reference=b;
+     else if(reference.Dropped!=b.Dropped||reference.Reordered!=b.Reordered||reference.Duplicates!=b.Duplicates||
+       (mixed&&b.Late>=reference.Late))throw new Exception("Trace or deadline regression");
      File.AppendAllText(csv,trial.Report+"\r\n");
-     File.WriteAllBytes(dir+"/Original-"+ms+"ms.wav",trial.Source);
-     File.WriteAllBytes(dir+"/Opus-"+ms+"ms-96.wav",trial.Received);
+     string tag=ms+"ms-"+(mixed?"mixed":"clean")+"-"+(adaptive?"adaptive":"fixed");
+     File.WriteAllBytes(dir+"/Original-"+tag+".wav",trial.Source);
+     File.WriteAllBytes(dir+"/Opus-"+tag+".wav",trial.Received);
    }
    return 0;
  }
