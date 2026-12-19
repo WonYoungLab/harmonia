@@ -306,7 +306,9 @@ sealed class StudioWindow:Form {
    }
  }
  public StudioWindow(){
-#if BRIDGE
+#if LATENCY
+   Text="Harmonia 0.10  ·  Audio Studio";
+#elif BRIDGE
    Text="Harmonia 0.9  ·  Audio Studio";
 #else
    Text="Harmonia 0.8  ·  Audio Studio";
