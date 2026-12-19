@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ay, linda amiga · Harmonia</title>
+<style>
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#383359,transparent 60%),#10111c;color:#f9f8ff;font:16px/1.7 "Malgun Gothic",sans-serif;min-height:100vh}
+main{max-width:690px;margin:auto;padding:10vh 24px}
+small{color:#cabfff;letter-spacing:2px}
+h1{font:italic clamp(40px,8vw,72px) Georgia;margin:26px 0 0}
+p,footer{color:#c4c3d9}
+section{border-radius:22px;background:#222438;border:1px solid #41445d;padding:23px;margin:30px 0}
+button{border:1px solid #575978;color:white;background:#30334c;border-radius:12px;font:inherit;padding:10px 14px;cursor:pointer}
+button[aria-pressed=true]{color:#112222;background:#a3eddf}
+audio{width:100%;margin:20px 0 0}
+footer{font-size:13px}a{color:#a3eddf}
+</style>
+<main>
+<small>HARMONIA　/　08 VOICES</small>
+<h1>Ay, linda amiga</h1>
+<p>스페인어 아카펠라 · 실제 합창단 개인 마이크 8개</p>
+<section>
+<button aria-pressed="true">수신 녹음</button>
+<button aria-pressed="false">전송 전 원본 믹스</button>
+<audio controls preload="auto" src="Ay-Linda-Amiga.wav"></audio>
+<audio hidden preload="auto" src="Before-WebRTC.wav"></audio>
+<p>재생 중 위 버튼을 누르면 같은 구간을 이어서 비교할 수 있습니다.</p>
+</section>
+<p>강당에서 함께 부른 노래를 8개 입력으로 나눠 Harmonia에서 전송했습니다. 각 마이크에는 인접한 단원의 소리도 담겨 있습니다. 수신본에는 방장이 받은 7명과 참가자가 받은 방장 목소리가 들어 있습니다.</p>
+<footer>Gerardo Meza, Mariana Sepúlveda, Adrian Roman, Jorge Rodrigo Sigal Sefchovich, Iran R. Roman · <a href="https://doi.org/10.5281/zenodo.17058101">MULTIVOX v1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>개인별 녹음을 레벨 조정, 리샘플링 및 스테레오 믹싱했습니다. 수신본은 WebRTC 전송을 거쳤습니다.</footer>
+</main>
+<script>
+const tracks=document.querySelectorAll('audio'),buttons=document.querySelectorAll('button');
+let active=0;
+buttons.forEach((btn,i)=>btn.onclick=()=>{
+ if(i===active)return;
+ const from=tracks[active],to=tracks[i],playing=!from.paused;
+ const t=Math.max(0,from.currentTime+(i===0?.93:-.93));
+ from.pause();from.hidden=true;from.controls=false;
+ buttons[active].setAttribute('aria-pressed',false);
+ active=i;btn.setAttribute('aria-pressed',true);
+ to.hidden=false;to.controls=true;to.currentTime=t;
+ to.volume=from.volume;to.muted=from.muted;
+ if(playing)to.play().catch(()=>{});
+});
+</script>
+</html>

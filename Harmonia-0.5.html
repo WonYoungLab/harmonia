@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonia · 8인 합창 연습실</title>
+<style>
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 15% 0%,#242040,transparent 55%),#0e1019;color:#f5f4ff;font:15px/1.6 "Malgun Gothic",sans-serif;margin:0}
+main{max-width:1010px;margin:auto;padding:32px 22px}
+header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:28px}
+strong{font: bold 26px Georgia;letter-spacing:1px}
+strong i{color:#c2a8ff;margin-right:10px}
+small,p,label,summary{color:#b8bbd2;font-size:13px}
+small{letter-spacing:2px}
+#state{border:1px solid #464860;border-radius:30px;padding:6px 15px;color:#baf2df}
+h1{margin:0;font-size:30px;letter-spacing:-1.5px}
+h2{font-size:17px;margin:0 0 15px}
+p{margin:6px 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+section{background:#1a1c2bf5;padding:23px;border:1px solid #34354b;border-radius:19px;min-width:0;margin-bottom:16px}
+.voice{--accent:#c2a7ff}.peer{--accent:#75e4ca}
+.badge{width:42px;height:42px;background:var(--accent);color:#1a1631;border-radius:50%;display:grid;place-items:center;font-size:22px}
+.meter{height:10px;background:#35374e;border-radius:6px;overflow:hidden;margin:20px 0}
+.meter div{background:var(--accent);height:100%;width:0}
+button,select,textarea{font:inherit;color:inherit;background:#2b2e44;border:1px solid #434661;border-radius:10px;padding:10px 13px;max-width:100%}
+button,summary,input,select{cursor:pointer}
+button{font-weight:bold;font-size:14px}
+button:hover:enabled{filter:brightness(1.2)}
+button:disabled{opacity:.45;cursor:default}
+.primary{color:#171526;background:#c6b1ff;border-color:transparent}
+button.on{background:#f9a8b5;color:#271523}
+select,textarea{width:100%;display:block;font-size:14px;margin:5px 0 12px}
+textarea{resize:vertical;background:#111321;word-break:break-all}
+input{accent-color:#baa0ff;vertical-align:middle}
+input[type=range]{width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:18px 0}
+b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+#note{color:#ffe0a9;min-height:24px;overflow-wrap:anywhere}
+#progress{color:#8fe4d4}
+@media(max-width:700px){.grid{display:block}section{padding:16px}main{padding:18px 12px}}
+#name{background:#111321;color:white;padding:10px;border:1px solid #535574;border-radius:9px;width:100%;font:inherit}
+#mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+article{background:#111321;border-radius:14px;padding:14px;overflow-wrap:anywhere}
+article b{font-size:16px}article p{margin:5px 0}
+article .meter{margin:10px 0}
+#backing input[type=number]{width:74px;color:white;background:#121421;border:1px solid #454961;border-radius:8px;padding:7px}
+#backing input[type=file]{max-width:100%}
+#phase,.match{color:#83dec7;font-size:13px}
+body:not(.hosting) .hostOnly{display:none}
+
+main{max-width:1140px;padding-top:22px}
+header{margin:0 0 18px}
+header a{color:#d3ccff;text-underline-offset:4px;font-size:14px}
+#stage{position:relative;overflow:hidden;padding:22px;background:radial-gradient(ellipse at 55% 120%,#65478288,transparent 68%),linear-gradient(125deg,#292543,#171e36 75%);border:1px solid #55466f}
+#stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(106deg,transparent 0 18%,#fff1 21%,transparent 28%);opacity:.3}
+#stage>div{position:relative}
+#stage h1{font-size:24px}
+#stage small{color:#bfb0fe;letter-spacing:1px}
+#seats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-items:center;padding:12px 0 18px}
+.slot{text-align:center;min-width:0;padding:8px 2px;border-radius:18px;border:1px solid transparent}
+.slot.mine{background:#ffffff09;border-color:#ffffff30}
+.slot svg{display:block;width:100%;max-width:118px;margin:auto;overflow:visible}
+.slot b,.slot span,.slot em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:normal}
+.slot b{font-size:14px}.slot span{font-size:12px;color:var(--fur)}
+.slot em{color:#c0c1d5;font-size:12px}
+.slot.muted em{color:#ffb3bf}.slot.active em{color:#82f4cf}
+.slot.active svg{filter:drop-shadow(0 0 9px var(--fur))}
+.slot.active .mouth,.slot:not(.active) .open{display:none}
+.slot.active .head{animation:bop .52s infinite alternate ease-in-out}
+@keyframes bop{to{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.slot.active .head{animation:none}}
+.vacant{color:#a9a4c7;font-size:12px}
+.vacant div{width:52%;aspect-ratio:1;margin:16px auto;border:1px dashed #ffffff38;border-radius:50%;display:grid;place-items:center;font:italic 22px Georgia;color:#ada4d1}
+#stageFoot{border-top:1px solid #ffffff22;padding-top:15px}
+#stageFoot span{font-size:13px;color:#c6c6df}
+#stageFoot #mute{margin-left:auto}#preview{border-color:#8474b3;background:#443764}
+#avatars,#colors{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+#avatars button{padding:1px;width:46px;height:46px;line-height:0;background:#111321}
+#colors button{border-radius:50%;width:27px;height:27px;padding:0;background:var(--fur)}
+#avatars button[aria-pressed=true],#colors button[aria-pressed=true]{outline:2px solid white;outline-offset:1px}
+.prefs{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+#name{margin-top:5px}
+#stage .row{gap:8px}
+#stage a{color:#cdf3eb;text-underline-offset:4px;font-size:13px}
+@media(max-width:900px){#seats{grid-template-columns:repeat(4,minmax(0,1fr))}.slot svg{max-width:85px}}
+@media(max-width:550px){#stage{padding:14px 10px}#seats{gap:2px}.slot b{font-size:12px}.slot em,.slot span{font-size:11px}.vacant div{font-size:16px}header small{display:none}.prefs{grid-template-columns:1fr 1fr}#stageFoot span{width:100%}}
+</style>
+<main>
+<header><strong><i>♫</i>Harmonia</strong><small>CHOIR STUDIO · 0.5</small><span id="state">연결 전</span></header>
+<section id="stage">
+<div class="row"><h1>합창 연습실</h1><small style="margin-left:auto" id="liveCount">마이크 대기</small></div>
+<div id="seats" aria-label="합창단 좌석"></div>
+<div id="audition" hidden>
+<b>Ay, linda amiga</b>
+<audio id="previewAudio" preload="none" controls style="width:100%;margin:10px 0" src="RealChoir/Stage/Ay-Linda-Amiga.wav"></audio>
+<p id="listenNote">실제 가창 녹음 8개를 수신한 결과입니다. 각 캐릭터가 마이크별 음량에 반응합니다. <a href="RealChoir/CREDITS.md">MULTIVOX · CC BY 4.0 · 출처</a></p>
+</div>
+<div class="row" id="stageFoot"><span id="stageHint">마이크를 준비하고 방을 만들거나 참가하세요.</span>
+<a href="#join">방 연결</a><button id="preview">8인 무대 미리보기</button>
+<button id="mute" disabled>전송 켜기</button></div>
+</section>
+<p>모두 유선 헤드폰을 착용하세요. 연결 후에도 직접 켜기 전까지 마이크 소리는 전송되지 않습니다.</p>
+<div class="grid">
+<section class="voice">
+<div class="row"><span class="badge">♪</span><b>내 목소리</b><label id="level">입력 대기</label></div>
+<div class="meter"><div id="localBar"></div></div>
+<label>마이크<select id="input"><option value="">시스템 기본 입력</option></select></label>
+<div class="row"><button id="start" class="primary">마이크 준비</button></div>
+<p id="format">입력 레벨 확인용으로 마이크 권한이 필요합니다.</p>
+<label><input id="monitor" type="checkbox" disabled> 내 소리 듣기 (작은 음량)</label>
+</section>
+<section class="peer">
+<h2>내 자리</h2>
+<div class="prefs"><label>표시 이름<input id="name" maxlength="16" placeholder="이름 입력"></label><label>내 파트<select id="part"></select></label></div>
+<div id="avatars" role="group" aria-label="캐릭터 선택"></div>
+<div id="colors" role="group" aria-label="캐릭터 색상"></div>
+<label>헤드폰<select id="output"><option value="">시스템 기본 출력</option></select></label>
+<label><input id="net" type="checkbox"> 인터넷 연결용 Google STUN 사용</label>
+<p>선택하면 Google에 IP가 전달됩니다. 직접 연결 시 참가자끼리 IP 주소가 공유될 수 있습니다. 신뢰하는 사람끼리만 사용하세요.</p>
+</section></div>
+<section id="backing">
+<div class="row"><h2 style="margin:0">반주 연습</h2><span id="ready" style="margin-left:auto;color:#8de5cb">마이크 준비 후 사용</span></div>
+<p>방장이 선택한 반주와 예비박이 전원에게 실시간으로 전달됩니다. 인터넷 환경에 따라 듣는 시점에 차이가 날 수 있습니다.</p>
+<div class="row hostOnly"><button id="demo" disabled>연습곡 · 새벽 120 BPM</button><input id="file" type="file" accept="audio/*" disabled></div>
+<p id="song">선택된 반주 없음</p>
+<div class="row"><b id="time">00:00 / 00:00</b><span id="phase">대기</span></div>
+<input type="range" min="0" max="1" step=".01" value="0" aria-label="시작 위치" id="seek" class="hostOnly" disabled>
+<div class="row hostOnly" style="margin:12px 0">
+<button id="play" class="primary" disabled>재생</button><button id="pause" disabled>일시정지</button><button id="reset" disabled>처음으로</button>
+<label><input type="checkbox" id="count" checked> 예비박 8회</label>
+<label><input type="number" id="bpm" min="40" max="240" value="120"> BPM</label>
+</div>
+<div class="grid"><div class="row hostOnly">
+<label><input type="checkbox" id="loop"> 반복</label>
+<label>A <input type="number" id="left" min="0" step=".1" value="0"> 초</label>
+<label>B <input type="number" id="right" min="0" step=".1" value="16"> 초</label>
+</div><label>내 반주 음량 <span id="gainLabel">35%</span><input type="range" id="gain" value="35" min="0" max="100"></label></div>
+<p id="musicNote" role="status">반주 파일은 방장만 선택합니다. 내 반주 음량은 다른 사람에게 영향을 주지 않습니다.</p>
+</section>
+<section><div class="row"><h2 style="margin:0">개인 믹서</h2><button id="resume" style="margin-left:auto">소리 재생</button><button id="stop">방 나가기</button></div>
+<p>내가 듣는 음량만 조절합니다. 왕복 지연은 네트워크 기준이며 실제 목소리 전달 시간과 다릅니다.</p>
+<div id="mix"></div></section>
+<section id="join">
+<h2>방 만들기 · 참가하기</h2>
+<p>참가자가 입장 요청을 만들어 방장에게 보냅니다. 방장은 요청을 적용하고 생성된 승인을 해당 참가자에게 돌려주세요. 참가자가 승인을 적용하면 기존 멤버들과 자동으로 연결됩니다. 방장은 한 명씩 받아주세요.</p>
+<div class="row"><button id="host" disabled>방 만들기</button><button id="invite" disabled>참가 · 입장 요청 만들기</button></div>
+<p id="progress" role="status">먼저 마이크를 준비하세요.</p>
+<div class="grid"><div>
+<textarea id="incoming" rows="3" spellcheck="false" aria-label="받은 코드" placeholder="상대에게 받은 코드"></textarea>
+<button id="apply" class="primary" disabled>받은 코드 적용</button></div>
+<div><textarea id="out" readonly rows="3" aria-label="보낼 코드" placeholder="내가 보낼 코드"></textarea>
+<button id="copy" disabled>코드 복사</button></div></div>
+<p id="note" role="alert"></p>
+<p>같은 네트워크 밖에서는 모두 STUN을 선택하세요. 일부 회선에서는 직접 연결이 제한됩니다. 방장이 나가면 방이 종료됩니다. 음성 전송 중 새 참가자가 들어오면 그 사람도 내 소리를 듣습니다.</p>
+</section><audio id="self" autoplay playsinline muted></audio>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const peers=new Map();
+let role='',me='',nick='',ending=false;
+let mic,sendTrack,context,analyser,data,animation,busy=false;
+const status=t=>$('progress').textContent=t;
+const warn=t=>$('note').textContent=t;
+
+// Profiles travel over each existing, ordered peer data channel. Sound levels stay local.
+const animals=['고양이','토끼','곰','개구리','여우','펭귄'];
+const palette=['#c9acff','#78e1c2','#ffbb83','#ff94ac','#8ecaff','#ffdf7b','#bfdc84','#f4f3ed'];
+const shades=['보라','민트','살구','분홍','하늘','노랑','연두','흰색'];
+const parts=['자유','소프라노','메조소프라노','알토','테너','바리톤','베이스','리드','코러스'];
+let animal=0,tint=0,localPeak=0;
+function face(kind){
+ const ears=[
+ '<path d="M19 48L16 15Q17 11 40 29M81 48L84 15Q83 11 60 29" fill="var(--fur)"/><path d="M22 33L21 21L33 30M78 33L79 21L67 30" fill="#e98291"/>',
+ '<g fill="var(--fur)"><rect x="28" y="2" width="17" height="44" rx="9" transform="rotate(-9 37 29)"/><rect x="55" y="2" width="17" height="44" rx="9" transform="rotate(9 64 29)"/></g><path stroke="#f492aa" stroke-width="5" stroke-linecap="round" d="M34 10L37 26M66 10L63 26"/>',
+ '<g fill="var(--fur)" stroke="var(--fur)" stroke-width="7"><circle cx="23" cy="32" r="12"/><circle cx="77" cy="32" r="12"/></g><g fill="#402645" opacity=".3"><circle cx="23" cy="32" r="9"/><circle cx="77" cy="32" r="9"/></g>',
+ '<g fill="var(--fur)"><circle cx="31" cy="32" r="16"/><circle cx="69" cy="32" r="16"/></g>',
+ '<path d="M18 50Q6 24 12 8L45 29M82 50Q94 24 88 8L55 29" fill="var(--fur)"/><path fill="#553751" d="M21 34L16 17L34 30M79 34L84 17L66 30"/>',
+ '<path d="M47 30Q34 14 43 16L52 23Q64 12 61 20L57 30" fill="var(--fur)"/>'
+ ][kind];
+ const mask=[
+ '<path d="M7 56L25 59M8 64L25 62M93 56L75 59M92 64L75 62" stroke="#513c5d" stroke-width="1.7"/>',
+ '<ellipse cx="50" cy="60" rx="16" ry="11" fill="#fff9"/>',
+ '<ellipse cx="50" cy="60" rx="15" ry="12" fill="#ffe8cc"/>',
+ '<g fill="white"><circle cx="31" cy="37" r="10"/><circle cx="69" cy="37" r="10"/></g>',
+ '<path fill="#fff5e1" d="M16 49Q40 49 50 63Q60 49 84 49Q84 77 50 78Q16 77 16 49"/>',
+ '<path fill="#fff" d="M21 56C20 29 41 30 50 45C59 30 80 29 79 56Q78 78 50 78Q22 78 21 56"/>'
+ ][kind];
+ const y=kind===3?37:49;
+ return `<svg viewBox="0 0 100 100" aria-hidden="true">
+ <ellipse cx="50" cy="92" rx="37" ry="5" fill="#090a1d66"/>
+ <path fill="var(--fur)" d="M24 88Q24 61 50 61Q76 61 76 88Q50 97 24 88"/>
+ <path fill="#362949" d="M23 88L25 71L50 85L75 71L77 88Q50 98 23 88"/>
+ <g class="head">${ears}
+ <rect x="15" y="25" width="70" height="53" rx="27" fill="var(--fur)"/>
+ ${mask}
+ <g fill="#251e39"><ellipse cx="32" cy="${y}" rx="3.6" ry="5"/><ellipse cx="68" cy="${y}" rx="3.6" ry="5"/></g>
+ <path d="M11 52C9 6 91 6 89 52" stroke="#302541" stroke-width="5" fill="none"/>
+ <g stroke="var(--fur)" stroke-width="2" fill="#302541"><rect x="6" y="42" width="13" height="24" rx="6"/><rect x="81" y="42" width="13" height="24" rx="6"/></g>
+ <g fill="#ff7884" opacity=".5"><ellipse cx="29" cy="59" rx="6" ry="3"/><ellipse cx="71" cy="59" rx="6" ry="3"/></g>
+ <path fill="${kind===5?'#ffa02c':'#372743'}" d="M45 53Q50 50 55 53L50 58Z"/>
+ <path class="mouth" d="M44 60Q50 67 56 60" stroke="#392341" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+ <g class="open"><ellipse cx="50" cy="64" rx="6" ry="7" fill="#442039"/><ellipse cx="50" cy="68" rx="4" ry="2" fill="#ff8295"/></g>
+ </g><path fill="var(--fur)" d="M42 79L50 83L58 79V89L50 85L42 89Z"/></svg>`;
+}
+function profile(){
+ return {animal,tint,part:$('part').selectedIndex,live:!!sendTrack?.enabled};
+}
+function announce(){
+ const info=profile();
+ peers.forEach(x=>post(x,{profile:info}));
+}
+function acceptProfile(x,p){
+ if(!Number.isInteger(p.animal)||!animals[p.animal]||!Number.isInteger(p.tint)||!palette[p.tint]||
+    !Number.isInteger(p.part)||!parts[p.part]||typeof p.live!=='boolean')return;
+ x.profile=p;
+ if(!p.live)x.until=0;
+ paint();
+}
+function buttons(){
+ for(const [id,list,selected] of [['avatars',animals,animal],['colors',shades,tint]]){
+   [...$(id).children].forEach((btn,i)=>{
+     btn.setAttribute('aria-pressed',String(i===selected));
+     btn.style.setProperty('--fur',palette[id==='avatars'?tint:i]);
+   });
+ }
+}
+function initStage(){
+ parts.forEach(p=>$('part').add(new Option(p)));
+ for(const [id,list] of [['avatars',animals],['colors',shades]]){
+   list.forEach((label,i)=>{
+     const btn=document.createElement('button');
+     btn.title=label;btn.setAttribute('aria-label',label);
+     if(id==='avatars')btn.innerHTML=face(i);
+     btn.onclick=()=>{if(id==='avatars')animal=i;else tint=i;buttons();announce();paint()};
+     $(id).append(btn);
+   });
+ }
+ $('part').onchange=()=>{announce();paint()};
+ $('name').oninput=paint;
+ for(let i=0;i<8;i++)$('seats').append(document.createElement('div'));
+ buttons();paint();
+}
+
+// These bits are measured from each received track, not the microphone.
+const activity=atob('AAAAAAAAAAAAAAAAAAAAAACwuPv/////////////3//////////////////f//////8Q/////////////////9nf3///2//////f////////+cnA3d0ZAAAAAAAA+P//////////9////////////////////////wD9/////////////////////1/////f/////9/f///f/93dHMHfXQAAAAAAgMn////////////////Pcf//71j///////////////8+GBAQAP3/////////71n/////////////////////zQEBAABJ3f//////////////AP///9/f////i9/f39///97d///f/zIAAAAA3///3///////////3//////f/////////93MBAAAEf///////////////3///////////9/f////////3//////fAAAAAIj//////////////////////////////////////x4EAAAAAAAYe1v/////////////////////////3//////////vGP///////////399ORj////f////////////////yV/f38EAAAAAAAj//////////9H/////////////////////f93////////////////////73//////////d/f39/d/d/QDN/z8AAAAAAAH//////////2n///////////////////////////8CAAAAgP////////////////////9BX////////9/fDAAAAAD9//8U/////////30A//9/Al7/fwAe3///////38j////fAAAAAID/////////AP////////////////////9cCAAAAND///8E/////////28Q////CP///0j//////////97///9GAAAACPj///////9E2v//////////////////////////////f3sIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==');
+const previewAudio=$('previewAudio');
+let previewing=false;
+const singers=[1,4,5,8,10,12,15,16].map((n,i)=>({
+ id:'demo'+i,name:'S'+n,preview:true,profile:{animal:[2,0,1,5,4,3,1,0][i],tint:[5,0,3,1,2,6,4,7][i],part:8,live:true}
+}));
+function preview(on){
+ if(on&&(mic||role||busy||ending))return;
+ previewing=on;
+ $('preview').textContent=on?'미리보기 종료':'8인 무대 미리보기';
+ $('audition').hidden=!on;
+ $('mute').hidden=on;
+ if(on){
+   $('state').textContent='녹음 미리보기';
+   previewAudio.volume=.5;
+   previewAudio.play().catch(()=>{if(previewing)$('listenNote').textContent='재생할 수 없습니다. RealChoir/Stage 폴더와 음원 파일을 확인하세요.'});
+ }else{
+   previewAudio.pause();
+   previewAudio.currentTime=0;
+   controls();
+ }
+ paint();
+}
+$('preview').onclick=()=>preview(!previewing);
+previewAudio.onended=()=>paint();
+previewAudio.onpause=()=>paint();
+previewAudio.onseeked=()=>paint();
+
+const selfSeat={self:true};
+function paint(){
+ if(ending)return;
+ const list=previewing?singers:[selfSeat,...peers.values()];
+ const bits=previewing&&!previewAudio.paused?activity.charCodeAt(Math.floor(previewAudio.currentTime*10)):0;
+ selfSeat.id=me||'host';selfSeat.profile=profile();selfSeat.name=nick||$('name').value.trim()||'나';
+ list.sort((a,b)=>a.id===b.id?0:a.id==='host'?-1:b.id==='host'?1:a.id.localeCompare(b.id));
+ let singing=0;
+ const t=performance.now();
+ [...$('seats').children].forEach((node,i)=>{
+   const x=list[i];
+   if(!x){
+     if(node.className!=='slot vacant'){
+       node.className='slot vacant';node.innerHTML='<div>'+String(i+1).padStart(2,'0')+'</div>빈 자리';
+       node.removeAttribute('data-kind');node.removeAttribute('title');
+     }
+     return;
+   }
+   const p=x.profile||{animal:0,tint:7,part:0,live:false};
+   if(node.dataset.kind!==String(p.animal)){
+     node.dataset.kind=p.animal;node.innerHTML=face(p.animal)+'<b></b><span></span><em></em>';
+   }
+   const connected=x.preview||x.self||x.pc.connectionState==='connected';
+   const active=x.preview?!!(bits&(1<<i)):connected&&p.live&&x.until>t;
+   if(active)singing++;
+   const title=(role&&x.id==='host'?'♛ ':'')+x.name+(x.self&&x.name!=='나'?' · 나':'');
+   const state=!connected?(x.pc.connectionState==='disconnected'?'연결 불안정':'연결 중'):!x.profile?'확인 중':!p.live?'음소거':active?'노래 중':x.preview?'쉼':'마이크 켬';
+   const style='slot'+(x.self?' mine':'')+(active?' active':!p.live?' muted':'');
+   if(node.className!==style)node.className=style;
+   if(node.style.getPropertyValue('--fur')!==palette[p.tint])node.style.setProperty('--fur',palette[p.tint]);
+   if(node.title!==title)node.title=title;
+   for(const [selector,value] of [['b',title],['span',parts[p.part]],['em',state]]){
+     const item=node.querySelector(selector);
+     if(item.textContent!==value)item.textContent=value;
+   }
+ });
+ const summary=previewing?'녹음 · 소리 감지 '+singing+'명':mic?'노래 중 '+singing+'명':'마이크 대기';
+ if($('liveCount').textContent!==summary)$('liveCount').textContent=summary;
+ const hint=previewing?'녹음 재생 중에는 내 마이크를 사용하지 않습니다.':!mic?'마이크를 준비하고 방을 만들거나 참가하세요.':!role?'아래 방 연결에서 방장 또는 참가자를 선택하세요.':sendTrack.enabled?'내 목소리가 방 전체에 전송됩니다.':'내 목소리는 전송되지 않습니다.';
+ if($('stageHint').textContent!==hint)$('stageHint').textContent=hint;
+}
+function levelTick(){
+ if(ending||document.hidden)return;
+ const t=performance.now();
+ if(sendTrack?.enabled&&localPeak>.025)selfSeat.until=t+230;
+ peers.forEach(x=>{
+   if(!x.profile?.live||!x.scope)return;
+   x.scope.getFloatTimeDomainData(x.samples);
+   for(const sample of x.samples)if(Math.abs(sample)>.025){x.until=t+230;break}
+ });
+ paint();
+}
+
+function controls(){
+ if(ending)return;
+ const connected=[...peers.values()].filter(x=>x.pc.connectionState==='connected').length;
+ $('state').textContent=role?(role==='host'?'방장':'참가자')+' · 연결 '+(connected+1)+' / 8':'연결 전';
+ $('host').disabled=$('invite').disabled=busy||!mic||!!role;
+ $('start').disabled=busy||!!mic;
+ $('preview').hidden=!!mic||busy||!!role;
+ $('input').disabled=busy||!!role;
+ $('net').disabled=$('name').disabled=busy||!!role;
+ $('apply').disabled=busy||!role||(role==='host'?peers.size>=7:peers.get('host')?.pc.signalingState!=='have-local-offer');
+ $('copy').disabled=!$('out').value;
+ $('monitor').disabled=!mic;
+ $('mute').disabled=!connected;
+ if(!connected&&sendTrack?.enabled)setSending(false);
+}
+function action(id,fn){
+  $(id).onclick=async()=>{
+    busy=true;controls();warn('');
+    try{await fn()}catch(e){warn(e.name==='NotAllowedError'?'브라우저와 Windows의 마이크 권한을 확인하세요.':e.message)}
+    finally{busy=false;controls()}
+  };
+}
+async function devices(){
+  const list=await navigator.mediaDevices.enumerateDevices();
+  for(const [id,kind] of [['input','audioinput'],['output','audiooutput']]){
+    const sel=$(id), previous=sel.value;
+    sel.length=1;
+    for(const d of list.filter(x=>x.kind===kind && x.deviceId && x.deviceId!=='default')){
+      sel.add(new Option(d.label || '장치 '+sel.length,d.deviceId));
+    }
+    if([...sel.options].some(o=>o.value===previous))sel.value=previous;
+  }
+}
+function meter(){
+  analyser.getFloatTimeDomainData(data);
+  let peak=0;
+  for(const sample of data)peak=Math.max(peak,Math.abs(sample));
+  localPeak=peak;
+  const db=Math.round(20*Math.log10(peak || 1e-6));
+  $('localBar').style.width=Math.max(0,100+db*1.67)+'%';
+  $('localBar').style.background=peak>.97?'#ff8095':'';
+  $('level').textContent=peak>.97?'과입력':db<-60?'조용함':db+' dBFS';
+  animation=requestAnimationFrame(meter);
+}
+async function prepare(){
+  if(previewing)preview(false);
+  const id=$('input').value;
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{
+    ...(id?{deviceId:{exact:id}}:{}),channelCount:1,sampleRate:48000,
+    echoCancellation:false,noiseSuppression:false,autoGainControl:false
+  }});
+  const track=stream.getAudioTracks()[0], clone=track.clone();
+  clone.enabled=false;
+  try{
+    if(!context)context=new AudioContext({latencyHint:'interactive'});
+    await context.resume();
+    const next=context.createAnalyser();
+    next.fftSize=2048;
+    context.createMediaStreamSource(stream).connect(next);
+
+    analyser=next;
+  }catch(e){track.stop();clone.stop();throw e}
+  mic?.getTracks().forEach(t=>t.stop());sendTrack?.stop();
+  mic=stream;sendTrack=clone;
+  track.onended=()=>{setSending(false);warn('마이크 연결이 끊겼습니다. 다른 입력을 선택하거나 초기화하세요.')};
+  setSending(false);
+  $('self').muted=true;$('monitor').checked=false;
+  $('self').srcObject=stream;$('self').volume=.2;
+  data=new Float32Array(analyser.fftSize);
+  cancelAnimationFrame(animation);meter();
+  const cfg=track.getSettings();
+  $('format').textContent=(cfg.sampleRate?cfg.sampleRate+' Hz':'기본 주파수')+' · '+(cfg.channelCount||1)+'채널 · '+(['echoCancellation','noiseSuppression','autoGainControl'].every(k=>cfg[k]===false)?'음성 보정 꺼짐':'음성 보정 설정 확인 필요');
+  $('start').textContent='입력 준비됨';
+  status('방을 만들거나 입장 요청을 준비하세요.');
+  await devices();
+}
+function setSending(on){
+  sendTrack.enabled=on;
+  if(!on)selfSeat.until=0;
+  announce();paint();
+  $('mute').textContent=on?'전송 끄기':'전송 켜기';
+  $('mute').classList.toggle('on',on);
+}
+action('start',prepare);
+$('input').onchange=async()=>{
+  if(!mic)return;
+  busy=true;controls();warn('');
+  try{await prepare()}catch(e){$('input').value=mic.getAudioTracks()[0].getSettings().deviceId||'';warn('입력 변경 실패 · '+e.message)}
+  finally{busy=false;controls()}
+};
+$('monitor').onchange=async()=>{
+  $('self').muted=!$('monitor').checked;
+  if(!$('self').muted)await $('self').play().catch(e=>warn(e.message));
+};
+$('mute').onclick=()=>setSending(!sendTrack.enabled);
+
+$('output').onchange=async()=>{
+ try{
+ if(context?.setSinkId)await context.setSinkId($('output').value);
+ for(const a of [$('self'),backingAudio,...[...peers.values()].map(x=>x.audio)])await a.setSinkId($('output').value)}
+ catch(e){warn(e.message)}
+};
+$('resume').onclick=()=>{
+ context?.resume();
+ for(const a of [backingAudio,...[...peers.values()].map(x=>x.audio)])if(a.srcObject)a.play().catch(e=>warn(e.message));
+};
+function begin(mode){
+ role=mode;me=role==='host'?'host':crypto.randomUUID();
+ nick=$('name').value.trim()||(role==='host'?'방장':'보컬 '+me.slice(0,4));
+ $('name').value=nick;
+ if(role==='host'){
+   document.body.classList.add('hosting');
+   // The outgoing mix branches before the host's headphone volume.
+   bus=context.createGain();
+   broadcast=context.createMediaStreamDestination();
+   broadcast.stream.getAudioTracks()[0].enabled=false;
+   monitorGain=context.createGain();
+   bus.connect(broadcast);
+   bus.connect(monitorGain).connect(context.destination);
+   tell('온라인 공유 권한이 있는 곡을 선택하세요. 마이크를 꺼도 반주는 전달됩니다.');
+ }
+ $('gain').oninput();drawMusic();paint();
+}
+function drop(id){
+ const x=peers.get(id);
+ if(!x)return;
+ x.tap?.disconnect();peers.delete(id);x.pc.close();x.audio.srcObject=null;x.card.remove();
+ if(role==='host'){
+   peers.forEach(y=>post(y,{leave:id}));
+   status('새 입장 요청을 받을 수 있습니다.');
+ }else if(id==='host'&&!ending){
+   closeRoom();status('방장과 연결이 종료됐습니다. 방 나가기를 눌러 다시 시작하세요.');
+ }
+ controls();
+}
+function post(x,msg){
+ if(x?.dc.readyState==='open')x.dc.send(JSON.stringify(msg));
+}
+function check(d,type){
+ if(d?.type!==type||typeof d.sdp!=='string'||d.sdp.length>40000||
+    !d.sdp.includes('m=audio ')||d.sdp.includes('m=video '))throw Error('음성 연결 코드가 올바르지 않습니다.');
+}
+function valid(id){return typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id)&&id!==me}
+async function route(x,m){
+ if(m.profile){acceptProfile(x,m.profile);return}
+ if(m.music){musicMessage(x,m.music);return}
+ if(role==='host'){
+   if(m.to!==x.id&&valid(m.to)&&m.desc)post(peers.get(m.to),{from:x.id,name:x.name,desc:m.desc});
+   return;
+ }
+ if(x.id!=='host')return;
+ if(valid(m.leave)){drop(m.leave);return}
+ if(valid(m.join)){
+   if(peers.has(m.join))return;
+   const y=connect(m.join,m.name);
+   post(x,{to:y.id,desc:await describe(y)});
+ }else if(valid(m.from)){
+   const existing=peers.get(m.from);
+   check(m.desc,existing?'answer':'offer');
+   const y=existing||connect(m.from,m.name);
+   await y.pc.setRemoteDescription(m.desc);
+   if(!existing)post(x,{to:y.id,desc:await describe(y)});
+ }
+}
+function connect(id,name){
+ if(peers.size>=7||peers.has(id))throw Error('정원 초과 또는 중복 요청입니다.');
+ const pc=new RTCPeerConnection({iceServers:$('net').checked?[{urls:'stun:stun.l.google.com:19302'}]:[]});
+ const card=document.createElement('article');
+ card.innerHTML='<b></b><label></label><div class="meter"><div style="background:#75e4ca"></div></div><input type="range" min="0" max="100" value="55" aria-label="상대 음량"><p>연결 준비 중</p><small style="letter-spacing:0"></small><div class="match"></div>';
+ $('mix').append(card);
+ const audio=new Audio(),dc=pc.createDataChannel('room',{negotiated:true,id:0});
+ const x={id,name:String(name).slice(0,16),pc,dc,card,audio};
+ peers.set(id,x);
+ card.querySelector('b').textContent=x.name;
+ if(role==='host'){
+   const remove=document.createElement('button');remove.textContent='내보내기';
+   remove.onclick=()=>drop(id);card.append(remove);
+ }
+ const slider=card.querySelector('input');
+ slider.oninput=()=>{audio.volume=slider.value/100;card.querySelector('label').textContent='음량 '+slider.value+'%'};
+ slider.oninput();
+ pc.addTrack(sendTrack,new MediaStream([sendTrack]));
+ const t=pc.getTransceivers()[0];
+ x.voice=t;
+ if(role==='host'){
+   const sender=pc.addTrack(broadcast.stream.getAudioTracks()[0],broadcast.stream);
+   x.music=pc.getTransceivers().find(tr=>tr.sender===sender);
+   x.music.direction='sendonly';
+ }else if(id==='host'){
+   x.music=pc.addTransceiver('audio',{direction:'recvonly'});
+ }
+ const opus=RTCRtpReceiver.getCapabilities('audio').codecs.filter(c=>c.mimeType.toLowerCase()==='audio/opus');
+ if(opus.length&&t.setCodecPreferences){
+   t.setCodecPreferences(opus);
+   x.music?.setCodecPreferences(opus);
+ }
+ pc.ontrack=async e=>{
+   const player=e.transceiver===t?audio:id==='host'&&e.transceiver===x.music?backingAudio:null;
+   if(!player)return;
+   player.srcObject=new MediaStream([e.track]);
+   if(player===audio){
+     x.tap?.disconnect();
+     x.tap=context.createMediaStreamSource(player.srcObject);
+     x.scope=context.createAnalyser();x.scope.fftSize=1024;
+     x.samples=new Float32Array(x.scope.fftSize);
+     x.tap.connect(x.scope);
+   }
+   try{if(player.setSinkId)await player.setSinkId($('output').value);await player.play()}
+   catch{warn('헤드폰 출력을 확인하고 소리 재생을 누르세요.')}
+ };
+ pc.onconnectionstatechange=()=>{
+   if(!peers.has(id))return;
+   card.querySelector('p').textContent=({connected:'연결됨',connecting:'연결 중',disconnected:'연결 불안정',failed:'연결 실패'})[pc.connectionState]||pc.connectionState;
+   if(pc.connectionState==='failed')drop(id);
+   controls();
+ };
+ dc.onopen=()=>{
+   post(x,{profile:profile()});
+
+   if(role==='host'){
+     peers.forEach(y=>{if(y!==x&&y.ready)post(x,{join:y.id,name:y.name})});
+     x.ready=true;publishState(x);
+   }else if(id==='host')status('입장 완료 · 개인 믹서에서 연결 상태를 확인하세요.');
+ };
+ dc.onmessage=e=>{
+   if(typeof e.data!=='string'||e.data.length>60000)return;
+   Promise.resolve().then(()=>route(x,JSON.parse(e.data))).catch(err=>warn(err.message));
+ };
+ dc.onclose=()=>{if(peers.get(id)===x)drop(id)};
+ return x;
+}
+async function describe(x){
+ const p=x.pc;
+ await p.setLocalDescription();
+ if(p.iceGatheringState!=='complete')await new Promise(resolve=>{
+   const timeout=setTimeout(resolve,10000);
+   p.onicegatheringstatechange=()=>{if(p.iceGatheringState==='complete'){clearTimeout(timeout);resolve()}};
+ });
+ if(!p.localDescription?.sdp.includes('a=candidate:'))throw Error('연결 주소 수집 실패 · 네트워크를 확인하세요.');
+ return p.localDescription;
+}
+function encode(id,desc){
+ return 'H5.'+btoa(unescape(encodeURIComponent(JSON.stringify({id,name:nick,desc}))));
+}
+action('host',async()=>{begin('host');status('방을 만들었습니다. 참가자의 입장 요청을 적용하세요.')});
+action('invite',async()=>{
+ begin('guest');
+ status('주소 수집 중…');
+ $('out').value=encode(me,await describe(connect('host','방장')));
+ status('요청을 방장에게 보내고 승인 코드를 받아 적용하세요.');
+});
+action('apply',async()=>{
+ let m;
+ try{
+   const raw=$('incoming').value.replace(/\s/g,'');
+   if(!raw.startsWith('H5.')||raw.length>80000)throw Error();
+   m=JSON.parse(decodeURIComponent(escape(atob(raw.slice(3)))));
+ }catch{throw Error('0.5 버전 코드 전체를 붙여넣으세요.')}
+ if(role==='host'){
+   check(m.desc,'offer');
+   if(!valid(m.id))throw Error('잘못된 참가자 ID입니다.');
+   const x=connect(m.id,m.name);
+   try{
+     await x.pc.setRemoteDescription(m.desc);
+     $('out').value=encode(x.id,await describe(x));
+     status(x.name+' 님에게 승인 코드를 보내세요.');
+   }catch(e){drop(x.id);throw e}
+ }else{
+   if(m.id!==me)throw Error('다른 참가자의 승인 코드입니다.');
+   check(m.desc,'answer');
+   const x=peers.get('host');
+   await x.pc.setRemoteDescription(m.desc);
+   x.name=String(m.name).slice(0,16);x.card.querySelector('b').textContent='방장 · '+x.name;
+   $('out').value='';
+ }
+ $('incoming').value='';
+});
+
+setInterval(()=>peers.forEach(async x=>{
+ if(x.pc.connectionState!=='connected')return;
+ const report=await x.pc.getStats();
+ const ms=v=>Number.isFinite(v)?Math.round(v*1000)+' ms':'—';
+ let rtt;
+ report.forEach(s=>{if(s.type==='transport')rtt=report.get(s.selectedCandidatePairId)?.currentRoundTripTime});
+ report.forEach(s=>{
+   if(s.type!=='inbound-rtp'||s.kind!=='audio'||s.mid!==x.voice.mid)return;
+   const lost=Math.max(0,s.packetsLost),total=s.packetsReceived+lost;
+   x.card.querySelector('.meter div').style.width=Math.min(100,Math.sqrt(s.audioLevel||0)*160)+'%';
+   x.card.querySelector('small').textContent='왕복 '+ms(rtt)+' · 지터 '+ms(s.jitter)+' · 손실 '+(total?(100*lost/total).toFixed(2)+'%':'—');
+ });
+}),1000);
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('out').value);warn('코드를 복사했습니다.')}
+  catch{$('out').select();warn('Ctrl+C로 선택된 코드를 복사하세요.')}
+};
+
+function closeRoom(){
+ ending=true;run=null;backingAudio.srcObject=null;
+ broadcast?.stream.getTracks().forEach(t=>t.stop());cancelAnimationFrame(animation);
+ for(const x of peers.values()){x.pc.close();x.audio.srcObject=null}
+ peers.clear();sendTrack?.stop();mic?.getTracks().forEach(t=>t.stop());context?.close();
+ for(const id of ['input','start','host','invite','apply','mute','monitor'])$(id).disabled=true;
+ $('seats').replaceChildren();$('liveCount').textContent='연습 종료';$('stageHint').textContent='방에서 나왔습니다.';
+ $('mix').textContent='';$('state').textContent='종료됨';
+}
+$('stop').onclick=()=>{closeRoom();location.reload()};
+window.addEventListener('pagehide',closeRoom);
+if(!navigator.mediaDevices||!window.RTCPeerConnection){warn('최신 Chrome 또는 Edge에서 파일을 직접 여세요.');$('start').disabled=true}
+else{
+  $('output').disabled=!$('self').setSinkId;
+  devices().catch(e=>warn(e.message));
+  navigator.mediaDevices.ondevicechange=()=>devices().catch(e=>warn(e.message));
+}
+
+// The backing is a live audio track. Data messages only mirror the host's display.
+const now=()=>performance.now(),backingAudio=new Audio();
+backingAudio.id='liveBacking';
+backingAudio.muted=true;
+document.body.append(backingAudio);
+let muteTimer;
+let track=null,bus,monitorGain,broadcast,loading=false,run=null,position=0;
+const tell=t=>$('musicNote').textContent=t;
+const clock=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':');
+function publishState(x){
+ if(role!=='host'||!x.ready||x.dc.bufferedAmount>8192)return;
+ post(x,{music:{active:!!run,song:$('song').textContent,time:$('time').textContent,phase:$('phase').textContent}});
+}
+function musicMessage(x,d){
+ if(role!=='guest'||x.id!=='host'||ending)return;
+ if(d.active===true){
+   clearTimeout(muteTimer);
+   backingAudio.muted=false;
+ }else if(!backingAudio.muted&&!muteTimer){
+   // Allow the last frames in the receiver's jitter buffer to play out.
+   muteTimer=setTimeout(()=>{backingAudio.muted=true;muteTimer=null},150);
+ }
+ if(d.active===true)muteTimer=null;
+ for(const id of ['song','time','phase'])if(typeof d[id]==='string')$(id).textContent=d[id].slice(0,200);
+}
+function drawMusic(){
+ if(ending)return;
+ const host=role==='host';
+ $('ready').textContent=!role?'방 연결 전':host?'방장 · 실시간 송출':backingAudio.srcObject&&!backingAudio.paused?'방장 반주 수신 중':'반주 채널 연결 대기';
+ $('demo').disabled=$('file').disabled=!host||loading||!!run;
+ $('play').disabled=!host||!!run||loading||!track;
+ $('pause').disabled=!host||!run||!!run.halt;
+ $('reset').disabled=!host||!track||!!run?.halt;
+ for(const id of ['seek','count','bpm','loop','left','right'])$(id).disabled=!host||!!run||!track;
+ $('output').disabled=!!run||!$('self').setSinkId;
+ if(!host)return;
+ const pos=run?where(run,now()):position;
+ if(run)$('seek').value=pos;
+ $('time').textContent=clock(pos)+' / '+clock(track?.duration||0);
+ $('phase').textContent=run?(run.halt?'정지 예약':now()<run.at?'시작까지 '+((run.at-now())/1000).toFixed(1)+'초':run.loop?'반복 재생':'재생 중'):position?'일시정지':'대기';
+}
+setInterval(drawMusic,120);
+setInterval(()=>{if(role==='host'&&!ending)peers.forEach(publishState)},300);
+function demoTrack(){
+ const rate=24000,b=context.createBuffer(1,rate*16,rate),out=b.getChannelData(0);
+ const chords=[[48,60,64,67],[43,59,62,67],[45,57,60,64],[41,57,60,65],[50,57,62,65],[43,59,62,65],[41,57,60,65],[48,55,60,64]];
+ chords.forEach((notes,bar)=>{
+   [0,1,2,3,2,1,3,2].forEach((index,j)=>{
+     const hz=440*2**((notes[index]-69)/12);
+     for(let i=0;i<rate*1.5;i++){
+       const k=bar*2*rate+j*rate/4+i;
+       if(k>=out.length)break;
+       const t=i/rate,a=2*Math.PI*hz*t;
+       out[k]+=.22*Math.min(1,t*120)*Math.exp(-4*t)*(Math.sin(a)+.25*Math.sin(2*a))*Math.min(1,(out.length-k)/1200);
+     }
+   });
+ });
+ return b;
+}
+async function loadSong(file){
+ if(role!=='host'||run||loading||!mic)return;
+ loading=true;track=null;position=0;drawMusic();
+ $('song').textContent='음원 준비 중…';
+ try{
+   await context.resume();
+   if(context.setSinkId)await context.setSinkId($('output').value);
+   else if($('output').value)throw Error('기본 출력 장치를 선택하세요.');
+   if(file){
+     if(file.size>60*1024*1024)throw Error('60 MB 이하 음원을 선택하세요.');
+     const bytes=await file.arrayBuffer();
+     track=await context.decodeAudioData(bytes);
+   }else{
+     track=demoTrack();$('bpm').value=120;
+   }
+   $('song').textContent=file?file.name:'새벽 · C장조 · 8마디';
+   $('seek').max=track.duration;$('seek').value=0;
+   $('left').value=0;$('right').value=Math.floor(track.duration*100)/100;
+   tell('방장이 재생을 제어합니다. 음원에 맞춰 예비박 BPM을 설정하세요.');
+ }catch(e){$('song').textContent='불러오기 실패';tell(e.message)}
+ finally{loading=false;drawMusic()}
+}
+$('demo').onclick=()=>loadSong(null);
+$('file').onchange=e=>{const f=e.target.files[0];if(f)loadSong(f);e.target.value=''};
+$('gain').oninput=()=>{
+ $('gainLabel').textContent=$('gain').value+'%';
+ backingAudio.volume=+$('gain').value/100;
+ if(monitorGain)monitorGain.gain.setTargetAtTime(+$('gain').value/100,context.currentTime,.01);
+};
+$('seek').oninput=()=>{position=+$('seek').value;drawMusic()};
+function where(r,t){
+ const pos=r.start+Math.max(0,t-r.at)/1000;
+ return r.loop?r.a+(pos-r.a)%(r.b-r.a):Math.min(track.duration,pos);
+}
+function audioTime(t){
+ return context.currentTime+(t-now())/1000-(context.outputLatency||0)-(context.baseLatency||0);
+}
+function finish(r,pos){
+ if(run!==r)return;
+ broadcast.stream.getAudioTracks()[0].enabled=false;
+ run=null;position=pos;$('seek').value=pos;
+ drawMusic();
+ peers.forEach(publishState);
+}
+
+function schedule(d){
+ if(run||![d.at,d.start,d.a,d.b,d.beat].every(Number.isFinite)||d.start<0||d.start>=track.duration||
+    Math.abs(d.at-now())>20000||d.beat<.25||d.beat>1.5||
+    (d.loop&&(d.a<0||d.b>track.duration+.01||d.b-d.a<.2||d.start<d.a||d.start>=d.b)))return;
+ const r={...d,at:d.at,ticks:[]};
+ const src=context.createBufferSource();
+ src.buffer=track;
+ if(r.loop){src.loop=true;src.loopStart=r.a;src.loopEnd=r.b}
+ src.connect(bus);
+ const at=audioTime(r.at);
+ const late=Math.max(0,context.currentTime-at);
+ if(late&&!r.loop&&late+r.start>=track.duration)return;
+ r.source=src;run=r;
+ broadcast.stream.getAudioTracks()[0].enabled=true;
+ peers.forEach(publishState);
+ src.onended=()=>finish(r,r.halt?.pos||0);
+ if(r.count)for(let i=8;i>0;i--){
+   const t=at-i*r.beat;
+   if(t<context.currentTime)continue;
+   const osc=context.createOscillator(),env=context.createGain();
+   osc.frequency.value=i%4?760:1120;
+   env.gain.setValueAtTime(.35,t);env.gain.exponentialRampToValueAtTime(.0001,t+.065);
+   osc.connect(env).connect(bus);osc.start(t);osc.stop(t+.07);r.ticks.push(osc);
+ }
+ src.start(Math.max(context.currentTime,at),where(r,r.at+late*1000));
+
+ tell(late?'신호가 늦어 재생 위치를 보정했습니다.':'예비박과 반주는 내 반주 음량으로 조절합니다.');
+ drawMusic();
+}
+function halt(d){
+ if(!Number.isFinite(d.pos)||d.pos<0||d.pos>track.duration+.01||!Number.isFinite(d.at))return;
+ const r=run;
+ if(!r){position=d.pos;$('seek').value=position;return}
+ r.halt=d;
+ const when=Math.max(context.currentTime,audioTime(d.at));
+ for(const osc of r.ticks)osc.stop(when);
+ r.source.stop(when);
+ drawMusic();
+}
+function command(d){
+ if(role!=='host')return;
+ if(d.cmd==='play')schedule(d);else halt(d);
+}
+$('play').onclick=()=>{
+ const a=+$('left').value,b=+$('right').value,loop=$('loop').checked;
+ const bpm=+$('bpm').value,count=$('count').checked;
+ if(bpm<40||bpm>240)return tell('BPM은 40~240 사이로 설정하세요.');
+ if(loop&&(a<0||b-a<.2||b>track.duration))return tell('반복 구간을 곡 안에서 0.2초 이상으로 설정하세요.');
+ const start=loop?(position>=a&&position<b?position:a):(position>=track.duration?0:position);
+ command({cmd:'play',start,a,b,loop,beat:60/bpm,count,at:now()+850+(count?480000/bpm:0)});
+};
+function stopSong(reset){
+ const at=now()+400;
+ command({cmd:'halt',at,pos:reset?0:where(run,at)});
+}
+$('pause').onclick=()=>stopSong(false);
+$('reset').onclick=()=>stopSong(true);
+drawMusic();
+
+initStage();
+setInterval(levelTick,85);
+</script>
+</html>
