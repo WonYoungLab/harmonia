@@ -1,0 +1,27 @@
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Windows.Forms
+$assembly=[Reflection.Assembly]::LoadFile((Join-Path $PSScriptRoot 'Harmonia-0.11.exe'))
+$type=$assembly.GetType('OpusWindow',$true)
+$form=[Activator]::CreateInstance($type)
+$form.ShowInTaskbar=$false
+$form.Opacity=0
+$timer=New-Object System.Windows.Forms.Timer
+$timer.Interval=250
+$script:limit=[DateTime]::UtcNow.AddSeconds(45)
+$script:success=$false
+$form.add_Shown({
+  $type.GetField('run','Instance,NonPublic').GetValue($form).PerformClick()
+  $timer.Start()
+})
+$timer.add_Tick({
+  $result=$type.GetField('received','Instance,NonPublic').GetValue($form)
+  if($result.Enabled -or [DateTime]::UtcNow -gt $script:limit){
+    $timer.Stop()
+    $script:success=$result.Enabled
+    $form.Close()
+  }
+})
+[Windows.Forms.Application]::Run($form)
+$timer.Dispose()
+if(!$script:success){throw 'Opus window test failed'}
+Write-Output 'PASS Opus window and 20s default trial'

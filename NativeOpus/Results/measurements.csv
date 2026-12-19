@@ -1,0 +1,4 @@
+version,frame_ms,target_kbps,payload_kbps,received,lost,overrun_frames,frames,lookahead_ms,work_p50_ms,work_p95_ms,estimated_p50_ms,estimated_p95_ms,waveform_correlation
+libopus 1.6.1,5,96,97.61,224056,0,4,4001,2.50,1.04,1.76,8.57,9.35,0.99951
+libopus 1.6.1,10,96,96.83,112056,0,0,2001,2.50,1.47,2.52,14.07,15.34,0.99937
+libopus 1.6.1,20,96,96.47,56056,0,0,1001,2.50,2.58,3.91,25.11,26.44,0.99925

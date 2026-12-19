@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonia · 8인 합창 비교</title>
+<style>
+body{background:#111220;color:#f4f2ff;font:16px/1.65 "Malgun Gothic",sans-serif;margin:10vh auto;max-width:650px;padding:0 5%}
+small,a{color:#8be7cb}h1{font: bold clamp(34px,7vw,54px) Georgia;margin:12px 0}
+section{background:#22233b;padding:5%;border-radius:22px;margin:32px 0}
+button{background:#393a55;color:white;font:inherit;padding:10px 15px;border:none;border-radius:10px;cursor:pointer;margin:4px 2px}
+[aria-pressed=true]{background:#8be7cb;color:#10122b}
+audio{width:100%;margin:24px 0 6px}
+footer{font-size:14px;color:#bbbcd6}
+</style>
+<small>HARMONIA 　/　 0.11　 ·　 OPUS</small>
+<h1>Ay linda amiga</h1>
+실제 합창 마이크 8개　 ·　 20초　 ·　 48 kHz
+<section>
+<div id="frames"><button>5 ms</button><button>10 ms</button><button>20 ms</button></div>
+<p id="label" aria-live="polite"></p>
+<button id="dry">원음</button><button id="wet">수신음</button>
+<audio controls loop src="Opus-10ms-96.wav"></audio>
+</section>
+재생 중 버튼을 누르면 같은 구간에서 이어집니다. 각 설정의 원음과 수신음에는 동일한 음량 배율을 적용했습니다.
+<p>한 PC에서 UDP로 전송한 결과입니다. 코덱 지연을 보정한 파일이므로 음질 비교에 사용하세요.</p>
+<footer>Gerardo Meza 외 · <a href="https://doi.org/10.5281/zenodo.17058101">MULTIVOX</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 발췌 및 믹싱 · <a href="../CREDITS.md">전체 출처</a></footer>
+<script>
+const player=document.querySelector('audio'), buttons=[...document.querySelectorAll('#frames button')];
+const dry=document.querySelector('#dry'),wet=document.querySelector('#wet');
+let ms=10,compressed=true;
+function update(){
+ buttons.forEach(b=>b.setAttribute('aria-pressed',parseInt(b.textContent)===ms));
+ dry.setAttribute('aria-pressed',!compressed);wet.setAttribute('aria-pressed',compressed);
+ document.querySelector('#label').textContent=ms+' ms  ·  '+(compressed?'Opus 수신음  ·  1인당 96 kbps 설정':'인코딩 전 원음');
+ const file=compressed?'Opus-'+ms+'ms-96.wav':'Original-'+ms+'ms.wav';
+ if(player.getAttribute('src')===file)return;
+ const position=player.currentTime,resume=!player.paused;
+ player.src=file;player.currentTime=position;
+ if(resume)player.play().catch(()=>{});
+}
+buttons.forEach(b=>b.onclick=()=>{ms=parseInt(b.textContent);update()});
+dry.onclick=()=>{compressed=false;update()};wet.onclick=()=>{compressed=true;update()};
+update();
+</script></html>

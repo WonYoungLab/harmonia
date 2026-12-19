@@ -1,8 +1,8 @@
-param([ValidateRange(0,7200)][int]$Seconds=0)
+param([ValidateRange(0,7200)][int]$Seconds=0,[switch]$Opus)
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
-  & .\Build-Latency.ps1 -Test
+  if($Opus){ & .\Build-Opus.ps1 -Test }else{ & .\Build-Latency.ps1 -Test }
   $browser = "C:\Program Files\Google\Chrome\Application\chrome.exe"
   if (!(Test-Path $browser)) { $browser = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" }
   $profile=Join-Path $env:TEMP ("harmonia-"+[guid]::NewGuid())

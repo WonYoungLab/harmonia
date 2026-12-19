@@ -306,7 +306,9 @@ sealed class StudioWindow:Form {
    }
  }
  public StudioWindow(){
-#if LATENCY
+#if OPUSLAB
+   Text="Harmonia 0.11  ·  Audio Studio";
+#elif LATENCY
    Text="Harmonia 0.10  ·  Audio Studio";
 #elif BRIDGE
    Text="Harmonia 0.9  ·  Audio Studio";
@@ -342,6 +344,15 @@ sealed class StudioWindow:Form {
    slider.ValueChanged+=delegate{engine.Volume=slider.Value;volume.Text="모니터 음량 "+slider.Value+"%";};
    Place(new Label(),"마이크는 ‘내 목소리 듣기 시작’을 누를 때만 사용합니다. 유선 헤드폰을 착용하고 연습실의 ‘내 소리 듣기’는 꺼 주세요. 소리가 끊기면 정지 후 장치 기본 주기를 선택하세요.",30,412,650,64);
    Place(new Label(),"장치 보고값과 출력 이벤트 간격은 실제 마이크 → 헤드폰 지연과 다릅니다.",30,490,650,42);
+#if OPUSLAB
+   ClientSize=new Size(710,610);
+   var lab=new Button();
+   Place(lab,"8인 합창  ·  Opus 전송 테스트 열기",30,536,650,46);
+   lab.Click+=delegate{
+     if(running){MessageBox.Show("기존 장치 테스트나 모니터링을 종료한 뒤 열어 주세요.");return;}
+     using(var form=new OpusWindow())form.ShowDialog(this);
+   };
+#endif
    Shown+=delegate{Run(0);};
    check.Click+=delegate{Run(1);};
    listen.Click+=delegate{if(running)engine.Quit.Set();else Run(2);};
