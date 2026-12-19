@@ -1,0 +1,522 @@
+{
+  "voice": 56,
+  "backing": 7,
+  "lost": 0,
+  "rms": [
+    0.09365071421290727,
+    0.08564878447973395,
+    0.07931259191923021,
+    0.07231303376660167,
+    0.09253010516591476,
+    0.08601877217809231,
+    0.07957261820262307,
+    0.11769437593294649,
+    0.10551839908760749
+  ],
+  "rows": [
+    {
+      "listener": 1,
+      "type": "voice",
+      "packets": 1109,
+      "lost": 0,
+      "energy": 0.4107558592085111,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 1,
+      "type": "voice",
+      "packets": 1081,
+      "lost": 0,
+      "energy": 0.2548506267236739,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 1,
+      "type": "voice",
+      "packets": 1049,
+      "lost": 0,
+      "energy": 0.17528491778027863,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 1,
+      "type": "voice",
+      "packets": 1011,
+      "lost": 0,
+      "energy": 0.2415443391616147,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 1,
+      "type": "voice",
+      "packets": 979,
+      "lost": 0,
+      "energy": 0.20589920721440072,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 1,
+      "type": "voice",
+      "packets": 944,
+      "lost": 0,
+      "energy": 0.16582474185569018,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 1,
+      "type": "voice",
+      "packets": 911,
+      "lost": 0,
+      "energy": 0.36125018062124686,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 2,
+      "type": "voice",
+      "packets": 1108,
+      "lost": 0,
+      "energy": 0.7176892575207131,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 2,
+      "type": "backing",
+      "packets": 1096,
+      "lost": 0,
+      "energy": 0.16429267101008033,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 2,
+      "type": "voice",
+      "packets": 1068,
+      "lost": 0,
+      "energy": 0.25247804623912906,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 2,
+      "type": "voice",
+      "packets": 1034,
+      "lost": 0,
+      "energy": 0.173706926222341,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 2,
+      "type": "voice",
+      "packets": 997,
+      "lost": 0,
+      "energy": 0.23989262466612812,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 2,
+      "type": "voice",
+      "packets": 963,
+      "lost": 0,
+      "energy": 0.20638951253770318,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 2,
+      "type": "voice",
+      "packets": 929,
+      "lost": 0,
+      "energy": 0.1670284934084084,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 2,
+      "type": "voice",
+      "packets": 894,
+      "lost": 0,
+      "energy": 0.3586605511132797,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 3,
+      "type": "voice",
+      "packets": 1081,
+      "lost": 0,
+      "energy": 0.7176892575207131,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 3,
+      "type": "backing",
+      "packets": 1068,
+      "lost": 0,
+      "energy": 0.16431492854733326,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 3,
+      "type": "voice",
+      "packets": 1068,
+      "lost": 0,
+      "energy": 0.4127216255680954,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 3,
+      "type": "voice",
+      "packets": 1034,
+      "lost": 0,
+      "energy": 0.173706926222341,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 3,
+      "type": "voice",
+      "packets": 997,
+      "lost": 0,
+      "energy": 0.2395767959815675,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 3,
+      "type": "voice",
+      "packets": 962,
+      "lost": 0,
+      "energy": 0.2073266996305997,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 3,
+      "type": "voice",
+      "packets": 928,
+      "lost": 0,
+      "energy": 0.1681842378191887,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 3,
+      "type": "voice",
+      "packets": 893,
+      "lost": 0,
+      "energy": 0.35977673440080804,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 4,
+      "type": "voice",
+      "packets": 1049,
+      "lost": 0,
+      "energy": 0.719942903423847,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 4,
+      "type": "backing",
+      "packets": 1036,
+      "lost": 0,
+      "energy": 0.1662855959930769,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 4,
+      "type": "voice",
+      "packets": 1034,
+      "lost": 0,
+      "energy": 0.40974773781187346,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 4,
+      "type": "voice",
+      "packets": 1034,
+      "lost": 0,
+      "energy": 0.2522233061439999,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 4,
+      "type": "voice",
+      "packets": 997,
+      "lost": 0,
+      "energy": 0.2395767959815675,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 4,
+      "type": "voice",
+      "packets": 962,
+      "lost": 0,
+      "energy": 0.2073266996305997,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 4,
+      "type": "voice",
+      "packets": 928,
+      "lost": 0,
+      "energy": 0.1681842378191887,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 4,
+      "type": "voice",
+      "packets": 893,
+      "lost": 0,
+      "energy": 0.35977673440080804,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 5,
+      "type": "voice",
+      "packets": 1011,
+      "lost": 0,
+      "energy": 0.7186174528345204,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 5,
+      "type": "backing",
+      "packets": 1002,
+      "lost": 0,
+      "energy": 0.16532957847595678,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 5,
+      "type": "voice",
+      "packets": 997,
+      "lost": 0,
+      "energy": 0.40734455355938254,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 5,
+      "type": "voice",
+      "packets": 997,
+      "lost": 0,
+      "energy": 0.2539513105052836,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 5,
+      "type": "voice",
+      "packets": 997,
+      "lost": 0,
+      "energy": 0.17507621457774403,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 5,
+      "type": "voice",
+      "packets": 962,
+      "lost": 0,
+      "energy": 0.2073266996305997,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 5,
+      "type": "voice",
+      "packets": 928,
+      "lost": 0,
+      "energy": 0.1681842378191887,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 5,
+      "type": "voice",
+      "packets": 893,
+      "lost": 0,
+      "energy": 0.3597559271703371,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 6,
+      "type": "backing",
+      "packets": 969,
+      "lost": 0,
+      "energy": 0.16490500342044923,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 6,
+      "type": "voice",
+      "packets": 979,
+      "lost": 0,
+      "energy": 0.7137994748061317,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 6,
+      "type": "voice",
+      "packets": 963,
+      "lost": 0,
+      "energy": 0.4109433588972554,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 6,
+      "type": "voice",
+      "packets": 962,
+      "lost": 0,
+      "energy": 0.25380063207300557,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 6,
+      "type": "voice",
+      "packets": 962,
+      "lost": 0,
+      "energy": 0.17284829235900148,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 6,
+      "type": "voice",
+      "packets": 962,
+      "lost": 0,
+      "energy": 0.24088051266446514,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 6,
+      "type": "voice",
+      "packets": 928,
+      "lost": 0,
+      "energy": 0.1681842378191887,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 6,
+      "type": "voice",
+      "packets": 893,
+      "lost": 0,
+      "energy": 0.3597559271703371,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 7,
+      "type": "backing",
+      "packets": 934,
+      "lost": 0,
+      "energy": 0.16344671257800425,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 7,
+      "type": "voice",
+      "packets": 944,
+      "lost": 0,
+      "energy": 0.7111793066895207,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 7,
+      "type": "voice",
+      "packets": 929,
+      "lost": 0,
+      "energy": 0.40927005228854285,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 7,
+      "type": "voice",
+      "packets": 928,
+      "lost": 0,
+      "energy": 0.2514134914550566,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 7,
+      "type": "voice",
+      "packets": 928,
+      "lost": 0,
+      "energy": 0.17221642619323957,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 7,
+      "type": "voice",
+      "packets": 928,
+      "lost": 0,
+      "energy": 0.24006298540881724,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 7,
+      "type": "voice",
+      "packets": 928,
+      "lost": 0,
+      "energy": 0.2062579480136027,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 7,
+      "type": "voice",
+      "packets": 893,
+      "lost": 0,
+      "energy": 0.3609177833394442,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 8,
+      "type": "backing",
+      "packets": 902,
+      "lost": 0,
+      "energy": 0.16408589523205877,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 8,
+      "type": "voice",
+      "packets": 911,
+      "lost": 0,
+      "energy": 0.7140571205349632,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 8,
+      "type": "voice",
+      "packets": 894,
+      "lost": 0,
+      "energy": 0.4118225189659527,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 8,
+      "type": "voice",
+      "packets": 893,
+      "lost": 0,
+      "energy": 0.25503951627267296,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 8,
+      "type": "voice",
+      "packets": 893,
+      "lost": 0,
+      "energy": 0.1739859853885633,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 8,
+      "type": "voice",
+      "packets": 893,
+      "lost": 0,
+      "energy": 0.24119196778685698,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 8,
+      "type": "voice",
+      "packets": 893,
+      "lost": 0,
+      "energy": 0.20534452070776843,
+      "codec": "audio/opus"
+    },
+    {
+      "listener": 8,
+      "type": "voice",
+      "packets": 893,
+      "lost": 0,
+      "energy": 0.16737118258182954,
+      "codec": "audio/opus"
+    }
+  ]
+}

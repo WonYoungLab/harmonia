@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>새벽 · Harmonia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 12% 0%,#392d55,transparent 55%),#10111c;color:#f6f5ff;font:16px/1.65 "Malgun Gothic",sans-serif}
+main{max-width:820px;margin:auto;padding:6vh 24px}
+header{display:flex;justify-content:space-between;letter-spacing:.12em;color:#cbbafa;font-size:13px}
+h1{font-size:48px;margin:28px 0 0;letter-spacing:-.06em}
+p{color:#c0bfd3;margin:4px 0 22px}
+section{background:#202134;border:1px solid #40405b;padding:22px;border-radius:22px}
+audio{width:100%;margin-top:15px}
+button{border-radius:12px;border:1px solid #494961;color:#f3f0ff;background:#292a40;padding:14px;font:inherit;cursor:pointer;text-align:left}
+button:hover{border-color:#a699d7}
+button[aria-pressed=true]{background:#bff4e3;color:#112524}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+h2{font-size:18px;margin:24px 0 10px}
+small{display:block;font-size:13px;color:#c0bfd3;margin-top:16px}
+a{color:#bff4e3}
+</style>
+<main>
+<header><strong>HARMONIA</strong><span>V0.4　/　CHOIR TEST</span></header>
+<h1>새벽</h1>
+<p>8성부 합성 보컬 · C장조 · 120 BPM · 8마디</p>
+<section>
+<div class="grid" id="mix"></div>
+<audio controls preload="metadata" src="Dawn-Received.wav"></audio>
+<small id="title" role="status">수신 합창과 방장 반주 · 재생 버튼을 누르세요.</small>
+</section>
+<h2>성부별로 듣기</h2>
+<div class="grid" id="parts"></div>
+<small>성부 버튼을 누르면 처음부터 재생합니다. 일부 성부는 첫 2~6초 동안 쉬었다가 들어옵니다.</small>
+<h2>녹음 방법</h2>
+<p>한 PC에서 합성 보컬 8개를 각기 다른 가상 마이크로 연결했습니다. 방장이 수신한 7명과 참가자가 수신한 방장 목소리 및 반주를 모아 좌우 위치와 전체 음량을 조정했습니다. 전송 전 원본은 비교용입니다.</p>
+<small>실제 인터넷 지연이나 헤드폰 출력은 측정하지 않았습니다. <a href="report.json">수신 통계 열기</a></small>
+</main>
+<script>
+const player=document.querySelector('audio');
+const items=['수신 합창 + 반주','수신 합창만','전송 전 원본','베이스 Ⅱ','베이스 Ⅰ','테너 Ⅱ','테너 Ⅰ','알토 Ⅱ','알토 Ⅰ','소프라노 Ⅱ','소프라노 Ⅰ'];
+items.forEach((name,i)=>{
+ const file=['Dawn-Received','Dawn-Vocals','Dawn-Source'][i]||'Part-'+(i-2);
+ const b=document.createElement('button');
+ b.textContent=name;b.setAttribute('aria-pressed',i===0);
+ b.onclick=()=>{
+   document.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',btn===b));
+   document.getElementById('title').textContent=name;
+   player.src=file+'.wav';
+   player.play().catch(()=>{document.getElementById('title').textContent=name+' · 재생 버튼을 눌러 주세요.'});
+ };
+ document.getElementById(i<3?'mix':'parts').append(b);
+});
+</script>
+</html>
